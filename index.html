@@ -352,11 +352,13 @@
 
       <div class="panel-card">
         <div class="row">
-          <strong>Member 5-ID Queue (No Passwords)</strong>
+          <strong>Member ID Manage</strong>
           <div class="row">
-            <button class="btn-sm" type="button" onclick="addIdSlot()">+ Add ID</button>
+            <button class="btn-sm btn-green" type="button" onclick="addIdSlot()">+ Add ID</button>
+            <button class="btn-sm" type="button" onclick="resetAllIds()">Reset Status</button>
             <button class="btn-sm" type="button" onclick="exportIds()">Export</button>
             <button class="btn-sm" type="button" onclick="document.getElementById('importFile').click()">Import</button>
+            <button class="btn-sm btn-red" type="button" onclick="clearAllIds()">Clear All</button>
             <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importIds(event)" />
           </div>
         </div>
@@ -428,6 +430,15 @@
       box.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + box.textContent;
     }
 
+    function applyCode(rawCode, source = "Live") {
+      let code = String(rawCode || "").trim();
+      if (!code) return;
+      if (flags.Filter) code = code.replace(/[^A-Za-z0-9_-]/g, "");
+      document.getElementById("codeInput").value = code;
+      navigator.clipboard?.writeText(code).catch(() => {});
+      log(`[${source}] Auto-copied & pasted: ${code}`);
+    }
+
     function defaultIds() {
       return [
         { id: "ID-1", label: "Account 1", uid: "", status: "Ready" },
@@ -441,7 +452,7 @@
     function getIds() {
       try {
         const d = JSON.parse(localStorage.getItem(KEYS.ids) || "null");
-        return Array.isArray(d) && d.length ? d : defaultIds();
+        return Array.isArray(d) ? d : defaultIds();
       } catch {
         return defaultIds();
       }
@@ -456,15 +467,20 @@
       const grid = document.getElementById("idsGrid");
       const list = getIds();
       grid.innerHTML = "";
+      if (!list.length) {
+        grid.innerHTML = `<div class="muted">Koi ID saved nahi hai. "+ Add ID" ya "Import" dabao.</div>`;
+        return;
+      }
       list.forEach((acc, idx) => {
         const el = document.createElement("div");
         el.className = "id-box";
         el.innerHTML = `
-          <strong>${acc.id} • ${acc.label}</strong>
+          <strong>${acc.id || "ID-" + (idx + 1)} • ${acc.label}</strong>
           <span class="muted">${acc.uid ? "UID: " + acc.uid + " • " : ""}${acc.status || "Ready"}</span>
           <div class="row">
             <button class="btn-sm btn-green" type="button" onclick="claimOne(${idx})">Claim</button>
             <button class="btn-sm" type="button" onclick="editId(${idx})">Edit</button>
+            <button class="btn-sm btn-red" type="button" onclick="deleteId(${idx})">Del</button>
           </div>
         `;
         grid.appendChild(el);
@@ -476,9 +492,28 @@
       const label = prompt("Name / Label", list[idx].label);
       if (label === null) return;
       const uid = prompt("UID / Note (no password)", list[idx].uid || "");
+      const status = prompt("Status (Ready / Claimed / Hold)", list[idx].status || "Ready");
       list[idx].label = (label || list[idx].label).trim();
       list[idx].uid = (uid || "").trim();
+      list[idx].status = (status || "Ready").trim();
       saveIds(list);
+    }
+
+    function deleteId(idx) {
+      const list = getIds();
+      list.splice(idx, 1);
+      saveIds(list);
+      log("ID slot deleted.");
+    }
+
+    function resetAllIds() {
+      saveIds(getIds().map((x) => ({ ...x, status: "Ready" })));
+      log("All ID statuses reset to Ready.");
+    }
+
+    function clearAllIds() {
+      saveIds([]);
+      log("All IDs cleared.");
     }
 
     function addIdSlot() {
@@ -505,7 +540,7 @@
       r.onload = () => {
         try {
           const data = JSON.parse(String(r.result || "[]"));
-          if (Array.isArray(data) && data.length) {
+          if (Array.isArray(data)) {
             saveIds(data.map((x, i) => ({
               id: x.id || `ID-${i + 1}`,
               label: String(x.label || `Account ${i + 1}`),
@@ -560,7 +595,7 @@
     async function pasteCode() {
       try {
         const txt = (await navigator.clipboard.readText()).trim();
-        if (txt) document.getElementById("codeInput").value = txt;
+        if (txt) applyCode(txt, "Clipboard");
       } catch {
         log("Clipboard permission denied.");
       }
@@ -607,20 +642,32 @@
       const win = document.getElementById("miniWin");
       const frame = document.getElementById("miniFrame");
       win.style.display = "flex";
+
       if (mode === "login") {
         document.getElementById("miniTitle").textContent = "Telegram Login Popup";
         frame.removeAttribute("srcdoc");
         frame.src = TG_WEB_LOGIN_URL;
-      } else {
-        document.getElementById("miniTitle").textContent = "Live Drops Feed";
-        const rows = feedHistory.slice(0, 15).map(m =>
-          `<div style="padding:7px;border-bottom:1px solid #1e293b;"><b>${m.code}</b></div>`
-        ).join("") || "<div style='color:#94a3b8;'>Auto Poll ON karke live codes dekho.</div>";
-        frame.removeAttribute("src");
-        frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:system-ui;background:#0b0f17;color:#e2e8f0;padding:12px;margin:0;">
-          <h3 style="margin:0 0 8px;">Live Gift Codes</h3>${rows}
-        </body></html>`;
+        return;
       }
+
+      document.getElementById("miniTitle").textContent = "Live Drops Feed";
+      const rows = feedHistory.slice(0, 15).map((m) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #1e293b;gap:8px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${m.code}</div>
+            <div style="font-size:11px;color:#94a3b8;">${m.time || ""}</div>
+          </div>
+          <button onclick="parent.postMessage({type:'USE_CODE',code:'${m.code}'},'*')"
+            style="background:#16a34a;color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;">
+            Copy &amp; Paste
+          </button>
+        </div>
+      `).join("") || "<div style='color:#94a3b8;padding:8px;'>Auto Poll ON karo—naye codes yahan aate hi claimer mein auto-paste honge.</div>";
+
+      frame.removeAttribute("src");
+      frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:system-ui;background:#0b0f17;color:#e2e8f0;padding:10px;margin:0;">
+        <h3 style="margin:0 0 8px;font-size:14px;">Live Gift Codes</h3>${rows}
+      </body></html>`;
     }
 
     function closeMini() {
@@ -653,9 +700,12 @@
         const data = await res.json();
         if (!data.empty && data.code) {
           localStorage.setItem(KEYS.afterId, String(data.id));
-          document.getElementById("codeInput").value = data.code;
-          feedHistory.unshift({ code: data.code });
-          log(`Live code: ${data.code}`);
+          feedHistory.unshift({ code: data.code, time: new Date().toLocaleTimeString() });
+          applyCode(data.code, "TG Auto");
+          if (document.getElementById("miniWin").style.display === "flex" &&
+              document.getElementById("miniTitle").textContent === "Live Drops Feed") {
+            openTgPopup("feed");
+          }
           if (flags.AUTO) await runQueue();
         }
       } catch {}
@@ -696,6 +746,12 @@
       document.getElementById("panelApp").classList.add("hidden");
       document.getElementById("keyGate").classList.remove("hidden");
     }
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "USE_CODE" && e.data.code) {
+        applyCode(e.data.code, "Popup Tap");
+      }
+    });
 
     document.getElementById("verifyBtn").addEventListener("click", verifyKey);
     if (localStorage.getItem(KEYS.token)) unlockPanel();
