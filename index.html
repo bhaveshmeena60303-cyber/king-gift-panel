@@ -6,16 +6,12 @@
   <title>King Gift Panel</title>
   <style>
     :root {
-      --bg: #07090e;
-      --panel: #11151f;
-      --card: #181e2c;
-      --text: #f1f5f9;
+      --bg: #05070b;
+      --panel: #10141d;
+      --card: #1a202e;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --orange: #ea580c;
-      --green: #16a34a;
-      --red: #b91c1c;
-      --blue: #2563eb;
-      --border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14);
     }
     * { box-sizing: border-box; }
     body {
@@ -24,14 +20,13 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 72px;
     }
 
-    /* Key Gate */
+    /* Key Gate (3 Core Controls) */
     .gate-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 11, 0.94);
+      background: rgba(3, 5, 9, 0.96);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -39,7 +34,7 @@
       z-index: 9000;
     }
     .gate-card {
-      width: min(100%, 390px);
+      width: min(100%, 380px);
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -54,239 +49,294 @@
       text-align: center;
       text-decoration: none;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-size: 13px;
-      font-weight: 700;
-      border: 1px solid var(--border);
+      font-weight: 800;
+      border: 0;
       cursor: pointer;
     }
-    .gate-link-primary {
-      background: rgba(37, 99, 235, 0.18);
-      color: #60a5fa;
-    }
+    .btn-unlock { background: #16a34a; color: #fff; }
+    .btn-getkey { background: #1d4ed8; color: #93c5fd; }
     .err { min-height: 18px; text-align: center; font-size: 13px; color: #f87171; }
 
-    /* Header */
+    /* Top Header */
     .header {
-      background: linear-gradient(90deg, #3b0d0c, #1a1014, #2a0c0c);
-      border-bottom: 1px solid rgba(234, 88, 12, 0.45);
-      padding: 10px 12px;
+      background: linear-gradient(90deg, #4c1110, #191013, #3a0f0e);
+      border-bottom: 1px solid rgba(234, 88, 12, 0.5);
+      padding: 9px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .brand { text-align: center; line-height: 1.2; flex: 1; }
-    .brand-title { font-size: 14px; font-weight: 800; color: #fdba74; }
-    .mode-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 6px 10px;
-      background: #0d111a;
-      border-bottom: 1px solid var(--border);
-    }
-    .mode-pill {
-      background: var(--card);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .mode-pill.active { background: #eab308; color: #111827; border-color: #fde047; }
-    .hdr-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .icon-btn {
+      background: #242936;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
       border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 8px 11px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .brand { text-align: center; line-height: 1.25; }
+    .brand-title { font-size: 13px; font-weight: 800; color: #fed7aa; }
+    .brand-pill {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: #eab308;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
     }
 
-    /* Main Body */
+    /* Main Wrap */
     .wrap {
-      max-width: 920px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 10px;
+      padding: 8px;
       display: grid;
-      gap: 10px;
+      gap: 8px;
     }
-    .games-bar { display: flex; gap: 6px; overflow-x: auto; }
-    .game-tab {
-      background: var(--card);
-      color: var(--text);
+
+    /* Games Row */
+    .games-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) 46px;
+      gap: 6px;
+    }
+    .game-btn {
+      background: #202634;
+      color: #fff;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 9px 14px;
+      padding: 10px 6px;
       font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
     }
-    .game-tab.active { background: var(--orange); border-color: #fb923c; }
+    .game-btn.active { background: #ea580c; border-color: #fb923c; }
 
-    .code-row { display: flex; gap: 6px; align-items: stretch; }
-    input, button { font-family: inherit; color: var(--text); }
+    /* Code Row */
+    .code-row { display: grid; grid-template-columns: 1fr 56px; gap: 6px; }
+    input, button, textarea { font-family: inherit; }
     .code-input {
-      flex: 1;
-      min-width: 0;
-      background: #121722;
+      background: #141923;
+      color: #fff;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 11px 12px;
+      padding: 12px;
       font-size: 15px;
+      width: 100%;
     }
-    .clear-btn {
-      width: 44px;
-      background: #7f1d1d;
-      border: 1px solid rgba(255,255,255,0.12);
+    .x-btn {
+      background: #991b1b;
+      color: #fff;
+      border: 0;
       border-radius: 6px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .ctrl-btn {
-      background: #232a3a;
-      border: 1px solid var(--border);
+    /* 5-Column Control Row */
+    .row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .ctrl {
+      background: #2b303c;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 6px;
-      padding: 10px 6px;
+      padding: 10px 4px;
       font-size: 12px;
       font-weight: 700;
+      line-height: 1.2;
       cursor: pointer;
     }
-    .ctrl-btn.on { background: var(--green); }
-    .fire-btn {
-      background: linear-gradient(180deg, #991b1b, #5c1010);
-      border: 1px solid #ef4444;
+    .ctrl.on { background: #15803d; }
+    .fire {
+      background: #b91c1c;
+      color: #fff;
+      border: 0;
       border-radius: 6px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .panel-card {
+    /* 4-Column Action Row */
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .act {
+      border: 0;
+      border-radius: 7px;
+      color: #fff;
+      padding: 13px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+    .act-blue { background: #2563eb; }
+    .act-teal { background: #0f766e; }
+    .act-purple { background: #7e22ce; }
+    .act-orange { background: #d97706; }
+
+    /* Bottom Action Row */
+    .row-bottom { display: grid; grid-template-columns: 1fr 92px; gap: 6px; }
+    .manage-btn {
+      background: #16a34a;
+      color: #fff;
+      border: 0;
+      border-radius: 7px;
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tg-btn {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      border-radius: 7px;
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Log Box */
+    .log-box {
+      background: #07090e;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 220px;
+      max-height: 280px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-line;
+      color: #e2e8f0;
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 9500;
+    }
+    .modal-card {
+      width: min(100%, 490px);
+      max-height: 84vh;
+      overflow: auto;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 14px;
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .btn-sm {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .mini-btn {
+      border: 0;
       border-radius: 6px;
       padding: 7px 10px;
       font-size: 12px;
       font-weight: 700;
+      color: #fff;
       cursor: pointer;
-      text-decoration: none;
-      color: var(--text);
     }
-    .btn-green { background: var(--green); border: 0; }
-    .btn-blue { background: var(--blue); border: 0; }
-    .btn-red { background: var(--red); border: 0; }
-    .muted { color: var(--muted); font-size: 12px; }
-
-    .ids-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 8px;
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
     }
-    .id-box {
+    .id-item, .game-item {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px;
-      display: grid;
-      gap: 6px;
-    }
-
-    .log {
-      max-height: 140px;
-      overflow: auto;
-      background: #06080d;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      font-family: monospace;
-      font-size: 12px;
-      white-space: pre-line;
-    }
-
-    /* Bottom TG Login Dock */
-    .bottom-dock {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: #0d121d;
-      border-top: 1px solid var(--border);
-      padding: 8px 12px;
       display: flex;
-      gap: 8px;
-      align-items: center;
       justify-content: space-between;
-      z-index: 9300;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* Floating TG Login / Live Popup */
-    .mini-win {
+    /* In-Panel Draggable + Resizable Rainbow TG Popup */
+    .tg-popup {
       position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: 62px;
-      margin: 0 auto;
-      max-width: 440px;
-      height: min(64vh, 520px);
+      left: 12px;
+      top: 96px;
+      width: min(94vw, 390px);
+      height: min(68vh, 520px);
+      min-width: 250px;
+      min-height: 220px;
+      padding: 3px;
       border-radius: 12px;
-      padding: 2px;
       background: linear-gradient(135deg, #22d3ee, #a855f7, #f97316, #22c55e);
       display: none;
-      flex-direction: column;
-      z-index: 9600;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.7);
+      z-index: 9700;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.75);
     }
-    .mini-inner {
-      flex: 1;
-      background: #0d121c;
+    .tg-popup-inner {
+      width: 100%;
+      height: 100%;
+      background: #0c111b;
       border-radius: 10px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
-    .mini-bar {
+    .tg-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 8px 10px;
-      background: #141b29;
+      padding: 7px 9px;
+      background: #141c2b;
       border-bottom: 1px solid var(--border);
+      cursor: move;
+      user-select: none;
     }
-    .mini-actions {
+    .tg-sub {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      padding: 8px;
-      background: #101622;
+      padding: 5px 9px;
+      background: #0f1622;
       border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: #fde047;
     }
-    .mini-frame {
-      flex: 1;
-      width: 100%;
-      border: 0;
-      background: #0b0f17;
+    .tg-frame { flex: 1; width: 100%; border: 0; background: #090d14; }
+    .resize-handle {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: rgba(250, 204, 21, 0.25);
+      border: 1px solid rgba(250, 204, 21, 0.7);
+      cursor: nwse-resize;
+      touch-action: none;
     }
     .hidden { display: none !important; }
   </style>
@@ -296,12 +346,10 @@
   <div id="keyGate" class="gate-backdrop">
     <div class="gate-card">
       <h2>King Gift Panel Access</h2>
-      <div class="muted" style="text-align:center;">First login se 30-day key chalegi (1 key = 1 device)</div>
+      <div style="text-align:center;font-size:12px;color:#94a3b8;">First login se 30-day key chalegi (1 key = 1 device)</div>
       <input id="keyInput" class="code-input" type="text" placeholder="Key paste karo (KING-... ya KGP-...)" autocomplete="off" />
-      <button id="verifyBtn" class="gate-btn btn-green" type="button">VERIFY &amp; UNLOCK</button>
-      <a id="getKeyBtn" class="gate-link gate-link-primary" href="tg://user?id=8853022207">
-        Key kahan se le
-      </a>
+      <button id="verifyBtn" class="gate-btn btn-unlock" type="button">VERIFY &amp; UNLOCK</button>
+      <a class="gate-link btn-getkey" href="tg://user?id=8853022207">Key kahan se le</a>
       <div id="gateErr" class="err"></div>
     </div>
   </div>
@@ -309,112 +357,166 @@
   <!-- Main Panel -->
   <div id="panelApp" class="hidden">
     <header class="header">
+      <button class="icon-btn" type="button" onclick="openModal('menuModal')">☰</button>
       <div class="brand">
-        <div class="brand-title">King Gift Panel • Member Mode</div>
+        <div class="brand-title">Auto Gift Code Claimer</div>
+        <div class="brand-pill">@GiftCodeAreaOffical1</div>
       </div>
-      <button id="hideBtn" class="hdr-btn" type="button" onclick="toggleBodyHide()">HIDE ▲</button>
+      <button id="hideBtn" class="icon-btn" type="button" onclick="toggleHide()">HIDE ▲</button>
     </header>
 
-    <div class="mode-strip">
-      <button class="mode-pill active" type="button" onclick="setMode('feed', this)">Live Feed</button>
-      <button class="mode-pill" type="button" onclick="setMode('queue', this)">5-ID Queue</button>
-      <button class="mode-pill" type="button" onclick="openTgPopup('login')">TG Login Popup</button>
-    </div>
-
-    <div id="panelBody" class="wrap">
-      <div class="games-bar" id="gamesBar">
-        <button class="game-tab active" type="button" data-game="91 Club">91 Club</button>
-        <button class="game-tab" type="button" data-game="Jalwa">Jalwa</button>
-        <button class="game-tab" type="button" data-game="Ok Win">Ok Win</button>
-        <button class="game-tab" type="button" data-game="BDG Win">BDG Win</button>
-      </div>
-
-      <div class="row">
-        <span id="metaStatus" class="muted">91 Club • Ready</span>
-        <div class="row">
-          <button id="pollBtn" class="btn-sm btn-blue" type="button" onclick="togglePoll()">Auto Poll: OFF</button>
-          <button class="btn-sm btn-red" type="button" onclick="lockPanel()">Lock</button>
-        </div>
-      </div>
+    <main id="panelBody" class="wrap">
+      <div id="gamesRow" class="games-row"></div>
 
       <div class="code-row">
         <input id="codeInput" class="code-input" type="text" placeholder="Please Enter The Gift Code Here" />
-        <button class="clear-btn" type="button" onclick="document.getElementById('codeInput').value=''">X</button>
+        <button class="x-btn" type="button" onclick="clearCode()">X</button>
       </div>
 
-      <div class="controls-grid">
-        <button id="autoBtn" class="ctrl-btn" type="button" onclick="toggleFlag(this, 'AUTO')">AUTO: OFF</button>
-        <button id="shuffleBtn" class="ctrl-btn" type="button" onclick="toggleFlag(this, 'Shuffle')">Shuffle: OFF</button>
-        <button id="filterBtn" class="ctrl-btn" type="button" onclick="toggleFlag(this, 'Filter')">Filter: OFF</button>
-        <button class="ctrl-btn" type="button" onclick="pasteCode()">PASTE</button>
-        <button class="fire-btn" type="button" onclick="runQueue()">FIRE 🔥</button>
+      <div class="row-5">
+        <button id="autoBtn" class="ctrl" type="button" onclick="toggleFlag('AUTO')">AUTO:<br>OFF</button>
+        <button id="shuffleBtn" class="ctrl" type="button" onclick="toggleFlag('Shuffle')">Shuffle:<br>OFF</button>
+        <button id="filterBtn" class="ctrl" type="button" onclick="toggleFlag('Filter')">Filter:<br>OFF</button>
+        <button class="ctrl" type="button" onclick="pasteCode()">PASTE</button>
+        <button class="fire" type="button" onclick="fireQueue()">FIRE 🔥</button>
       </div>
 
-      <div class="panel-card">
-        <div class="row">
-          <strong>Member ID Manage</strong>
-          <div class="row">
-            <button class="btn-sm btn-green" type="button" onclick="addIdSlot()">+ Add ID</button>
-            <button class="btn-sm" type="button" onclick="resetAllIds()">Reset Status</button>
-            <button class="btn-sm" type="button" onclick="exportIds()">Export</button>
-            <button class="btn-sm" type="button" onclick="document.getElementById('importFile').click()">Import</button>
-            <button class="btn-sm btn-red" type="button" onclick="clearAllIds()">Clear All</button>
-            <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importIds(event)" />
-          </div>
-        </div>
-        <div id="idsGrid" class="ids-grid"></div>
+      <div class="row-4">
+        <button class="act act-blue" type="button" onclick="loginAll()">Login All</button>
+        <button class="act act-teal" type="button" onclick="refreshAll()">Refresh All</button>
+        <button class="act act-purple" type="button" onclick="openGiftPage()">Gift Page</button>
+        <button class="act act-orange" type="button" onclick="openModal('idsModal')">Account<br>Page</button>
       </div>
 
-      <div class="panel-card">
-        <strong>Activity Log</strong>
-        <div id="logBox" class="log">Member panel ready.</div>
+      <div class="row-bottom">
+        <button class="manage-btn" type="button" onclick="openModal('idsModal')">Manage IDs / Add New</button>
+        <button class="tg-btn" type="button" onclick="openTgPopup('tg')">TG</button>
       </div>
+
+      <div id="logBox" class="log-box"></div>
+    </main>
+  </div>
+
+  <!-- Side / Options Modal -->
+  <div id="menuModal" class="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>MENU</strong>
+        <button class="mini-btn" style="background:#991b1b;" onclick="closeModal('menuModal')">X</button>
+      </div>
+      <div id="keyMeta" style="font-size:12px;color:#94a3b8;"></div>
+      <button class="menu-item" style="background:#334155;" onclick="closeModal('menuModal')">HOME PAGE</button>
+      <button class="menu-item" style="background:#7e22ce;" onclick="closeModal('menuModal');openTgPopup('feed');">TELEGRAM MONITOR</button>
+      <button id="notifBtn" class="menu-item" style="background:#272d3a;" onclick="toggleNotif()">NOTIF: OFF</button>
+      <button id="delayBtn" class="menu-item" style="background:#ea580c;" onclick="cycleDelay()">FIRE DELAY: 500ms</button>
+      <button class="menu-item" style="background:#0f766e;" onclick="closeModal('menuModal');openGamesModal();">SETUP GAME TG MONITORS</button>
+      <button id="pollMenuBtn" class="menu-item" style="background:#2563eb;" onclick="togglePoll()">AUTO POLL: OFF</button>
+      <button class="menu-item" style="background:#334155;" onclick="clearCache()">CLEAR CACHE</button>
+      <button class="menu-item" style="background:#991b1b;" onclick="lockPanel()">LOCK PANEL</button>
     </div>
+  </div>
 
-    <!-- Bottom Bar: Niche Login + Live TG Popup -->
-    <div class="bottom-dock">
-      <span class="muted">Apne TG account se login karo</span>
-      <div class="row" style="gap:6px;">
-        <button class="btn-sm btn-blue" type="button" onclick="openTgPopup('login')">TG Login</button>
-        <button class="btn-sm btn-green" type="button" onclick="openTgPopup('feed')">Live Drops</button>
+  <!-- IDs Modal (No password storage) -->
+  <div id="idsModal" class="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Manage IDs / Add New</strong>
+        <button class="mini-btn" style="background:#991b1b;" onclick="closeModal('idsModal')">X</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="mini-btn" style="background:#2563eb;" onclick="resetIds()">SHOW ALL</button>
+        <button class="mini-btn" style="background:#991b1b;" onclick="stopAllIds()">STOP ALL</button>
+        <button class="mini-btn" style="background:#16a34a;" onclick="addId()">+ ADD NEW ID</button>
+        <button class="mini-btn" style="background:#7e22ce;" onclick="clearIds()">CLEAR ALL</button>
+      </div>
+      <input id="idSearch" class="code-input" type="text" placeholder="Search by Name / UID..." oninput="renderIds()" />
+      <div id="idsList" style="display:grid;gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- Games Setting Modal -->
+  <div id="gamesModal" class="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="gamesCountTitle">Games Setting</strong>
+        <button class="mini-btn" style="background:#991b1b;" onclick="closeModal('gamesModal')">X</button>
+      </div>
+      <div id="gamesList" style="display:grid;gap:6px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="mini-btn" style="background:#16a34a;padding:10px;" onclick="addGame()">+ ADD NEW GAME</button>
+        <button class="mini-btn" style="background:#991b1b;padding:10px;" onclick="closeModal('gamesModal')">CLOSE</button>
       </div>
     </div>
   </div>
 
-  <!-- Floating TG Popup -->
-  <div id="miniWin" class="mini-win">
-    <div class="mini-inner">
-      <div class="mini-bar">
-        <strong id="miniTitle" style="font-size:13px;">Telegram Login Popup</strong>
-        <div class="row" style="gap:6px;">
-          <button class="btn-sm" type="button" onclick="openTgPopup('feed')">Live Feed</button>
-          <button class="btn-sm btn-red" type="button" onclick="closeMini()">X</button>
+  <!-- Edit Game Modal -->
+  <div id="editGameModal" class="modal">
+    <div class="modal-card">
+      <strong id="editGameTitle">Edit Game</strong>
+      <input id="editGameName" class="code-input" type="text" placeholder="Game Name" />
+      <input id="editGameLogin" class="code-input" type="text" placeholder="Login URL" />
+      <input id="editGameGift" class="code-input" type="text" placeholder="Gift URL" />
+      <input id="editGameMain" class="code-input" type="text" placeholder="Main URL" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="mini-btn" style="background:#2563eb;padding:10px;" onclick="saveGameEdit()">SAVE</button>
+        <button class="mini-btn" style="background:#475569;padding:10px;" onclick="closeModal('editGameModal')">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Panel Draggable & Resizable Rainbow TG Popup -->
+  <div id="tgPopup" class="tg-popup">
+    <div class="tg-popup-inner">
+      <div id="tgDragBar" class="tg-bar">
+        <button id="tgToggleBtn" class="mini-btn" style="background:#dc2626;" type="button" onclick="toggleTgPoll()">STOP</button>
+        <span id="tgLiveTag" style="font-size:11px;color:#4ade80;font-weight:700;">Live | 4s Poll</span>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button class="mini-btn" style="background:#16a34a;" type="button" onclick="resizeTg(-45)">-</button>
+          <button class="mini-btn" style="background:#2563eb;" type="button" onclick="resizeTg(45)">+</button>
+          <button class="mini-btn" style="background:#dc2626;" type="button" onclick="closeTgPopup()">X</button>
         </div>
       </div>
-      <div class="mini-actions">
-        <button class="btn-sm btn-blue" type="button" onclick="openExternalTgLogin()">Open Login Window</button>
-        <button class="btn-sm" type="button" onclick="retryTgEmbed()">Retry Embed</button>
+      <div class="tg-sub">
+        <span id="tgSubText">In-panel TG view • Auto-copy &amp; paste active</span>
+        <button class="mini-btn" style="background:#334155;padding:3px 7px;" type="button" onclick="switchTgMode()">Feed/Web</button>
       </div>
-      <iframe id="miniFrame" class="mini-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      <iframe id="tgFrame" class="tg-frame" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+      <div id="tgResizeHandle" class="resize-handle" title="Resize"></div>
     </div>
   </div>
 
   <script>
     const API_BASE = "https://king-autoforward.onrender.com";
-    const TG_WEB_LOGIN_URL = "https://web.telegram.org/k/";
+    const TG_WEB_URL = "https://web.telegram.org/k/";
 
     const KEYS = {
       token: "kgp_token",
       exp: "kgp_expires_at",
       dev: "kgp_device_id",
-      game: "kgp_game",
+      activeGame: "kgp_active_game",
       afterId: "kgp_after_id",
-      ids: "kgp_ids_v2"
+      ids: "kgp_ids_v2",
+      games: "kgp_games_v1"
     };
+
+    const DEFAULT_GAMES = [
+      { name: "91 Club", login: "", gift: "", main: "" },
+      { name: "Jalwa", login: "", gift: "", main: "" },
+      { name: "Ok Win", login: "", gift: "", main: "" },
+      { name: "BDG Win", login: "", gift: "", main: "" },
+      { name: "Bdg Game", login: "", gift: "", main: "" },
+      { name: "Raja Game", login: "", gift: "", main: "" },
+      { name: "51 Game", login: "", gift: "", main: "" },
+      { name: "In999", login: "", gift: "", main: "" }
+    ];
 
     let pollTimer = null;
     let flags = { AUTO: false, Shuffle: false, Filter: false };
-    let feedHistory = [];
+    let notifOn = false;
+    let fireDelayMs = 500;
+    let feed = [];
+    let tgMode = "feed";
+    let editingGameIndex = -1;
 
     function devId() {
       let id = localStorage.getItem(KEYS.dev);
@@ -427,16 +529,127 @@
 
     function log(msg) {
       const box = document.getElementById("logBox");
-      box.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + box.textContent;
+      const t = new Date().toLocaleTimeString();
+      box.textContent = (box.textContent ? box.textContent + "\n" : "") + `[${t}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+      if (notifOn && "Notification" in window && Notification.permission === "granted") {
+        try { new Notification("King Gift Panel", { body: msg }); } catch {}
+      }
     }
 
-    function applyCode(rawCode, source = "Live") {
-      let code = String(rawCode || "").trim();
-      if (!code) return;
-      if (flags.Filter) code = code.replace(/[^A-Za-z0-9_-]/g, "");
-      document.getElementById("codeInput").value = code;
-      navigator.clipboard?.writeText(code).catch(() => {});
-      log(`[${source}] Auto-copied & pasted: ${code}`);
+    function getGames() {
+      try {
+        const g = JSON.parse(localStorage.getItem(KEYS.games) || "null");
+        return Array.isArray(g) && g.length ? g : DEFAULT_GAMES.slice();
+      } catch {
+        return DEFAULT_GAMES.slice();
+      }
+    }
+
+    function saveGames(list) {
+      localStorage.setItem(KEYS.games, JSON.stringify(list));
+      renderGamesBar();
+      renderGamesList();
+    }
+
+    function renderGamesBar() {
+      const games = getGames();
+      const active = localStorage.getItem(KEYS.activeGame) || games[0].name;
+      const bar = document.getElementById("gamesRow");
+      bar.innerHTML = "";
+      games.slice(0, 4).forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "game-btn" + (g.name === active ? " active" : "");
+        btn.textContent = g.name;
+        btn.onclick = () => {
+          localStorage.setItem(KEYS.activeGame, g.name);
+          renderGamesBar();
+          log(`Selected game: ${g.name}`);
+        };
+        bar.appendChild(btn);
+      });
+      const gear = document.createElement("button");
+      gear.type = "button";
+      gear.className = "icon-btn";
+      gear.textContent = "⚙";
+      gear.onclick = openGamesModal;
+      bar.appendChild(gear);
+    }
+
+    function openGamesModal() {
+      renderGamesList();
+      openModal("gamesModal");
+    }
+
+    function renderGamesList() {
+      const games = getGames();
+      document.getElementById("gamesCountTitle").textContent = `Games Setting (${games.length} games)`;
+      const wrap = document.getElementById("gamesList");
+      wrap.innerHTML = "";
+      games.forEach((g, i) => {
+        const row = document.createElement("div");
+        row.className = "game-item";
+        row.innerHTML = `
+          <div><strong>${i + 1}. ${g.name}</strong></div>
+          <div style="display:flex;gap:5px;">
+            <button class="mini-btn" style="background:#2563eb;" onclick="moveGame(${i},-1)">▲</button>
+            <button class="mini-btn" style="background:#2563eb;" onclick="moveGame(${i},1)">▼</button>
+            <button class="mini-btn" style="background:#16a34a;" onclick="editGame(${i})">Edit</button>
+            <button class="mini-btn" style="background:#991b1b;" onclick="delGame(${i})">X</button>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function moveGame(i, d) {
+      const games = getGames();
+      const j = i + d;
+      if (j < 0 || j >= games.length) return;
+      [games[i], games[j]] = [games[j], games[i]];
+      saveGames(games);
+    }
+
+    function addGame() {
+      const name = prompt("New Game Name");
+      if (!name) return;
+      const games = getGames();
+      games.push({ name: name.trim(), login: "", gift: "", main: "" });
+      saveGames(games);
+    }
+
+    function editGame(i) {
+      const g = getGames()[i];
+      editingGameIndex = i;
+      document.getElementById("editGameTitle").textContent = `Edit: ${g.name}`;
+      document.getElementById("editGameName").value = g.name || "";
+      document.getElementById("editGameLogin").value = g.login || "";
+      document.getElementById("editGameGift").value = g.gift || "";
+      document.getElementById("editGameMain").value = g.main || "";
+      openModal("editGameModal");
+    }
+
+    function saveGameEdit() {
+      if (editingGameIndex < 0) return;
+      const games = getGames();
+      const name = document.getElementById("editGameName").value.trim();
+      if (!name) return;
+      games[editingGameIndex] = {
+        name,
+        login: document.getElementById("editGameLogin").value.trim(),
+        gift: document.getElementById("editGameGift").value.trim(),
+        main: document.getElementById("editGameMain").value.trim()
+      };
+      saveGames(games);
+      closeModal("editGameModal");
+    }
+
+    function delGame(i) {
+      const games = getGames();
+      if (games.length <= 1) return;
+      games.splice(i, 1);
+      saveGames(games);
     }
 
     function defaultIds() {
@@ -464,132 +677,90 @@
     }
 
     function renderIds() {
-      const grid = document.getElementById("idsGrid");
-      const list = getIds();
-      grid.innerHTML = "";
-      if (!list.length) {
-        grid.innerHTML = `<div class="muted">Koi ID saved nahi hai. "+ Add ID" ya "Import" dabao.</div>`;
-        return;
-      }
-      list.forEach((acc, idx) => {
-        const el = document.createElement("div");
-        el.className = "id-box";
-        el.innerHTML = `
-          <strong>${acc.id || "ID-" + (idx + 1)} • ${acc.label}</strong>
-          <span class="muted">${acc.uid ? "UID: " + acc.uid + " • " : ""}${acc.status || "Ready"}</span>
-          <div class="row">
-            <button class="btn-sm btn-green" type="button" onclick="claimOne(${idx})">Claim</button>
-            <button class="btn-sm" type="button" onclick="editId(${idx})">Edit</button>
-            <button class="btn-sm btn-red" type="button" onclick="deleteId(${idx})">Del</button>
+      const q = (document.getElementById("idSearch")?.value || "").trim().toLowerCase();
+      const wrap = document.getElementById("idsList");
+      const list = getIds().filter((a, idx) => {
+        if (!q) return true;
+        return `${a.id || "ID-" + (idx + 1)} ${a.label} ${a.uid} ${a.status}`.toLowerCase().includes(q);
+      });
+      wrap.innerHTML = list.length ? "" : `<div style="color:#94a3b8;font-size:13px;">No IDs found.</div>`;
+      list.forEach((acc, i) => {
+        const row = document.createElement("div");
+        row.className = "id-item";
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:700;font-size:13px;">${acc.id || "ID-" + (i + 1)} • ${acc.label}</div>
+            <div style="font-size:11px;color:#94a3b8;">${acc.uid ? "UID: " + acc.uid + " • " : ""}${acc.status || "Ready"}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="mini-btn" style="background:#16a34a;" onclick="claimOne(${i})">Claim</button>
+            <button class="mini-btn" style="background:#334155;" onclick="editId(${i})">Edit</button>
+            <button class="mini-btn" style="background:#991b1b;" onclick="delId(${i})">Del</button>
           </div>
         `;
-        grid.appendChild(el);
+        wrap.appendChild(row);
       });
     }
 
-    function editId(idx) {
+    function addId() {
       const list = getIds();
-      const label = prompt("Name / Label", list[idx].label);
+      const label = prompt("ID Name (Optional)", `Account ${list.length + 1}`);
       if (label === null) return;
-      const uid = prompt("UID / Note (no password)", list[idx].uid || "");
-      const status = prompt("Status (Ready / Claimed / Hold)", list[idx].status || "Ready");
-      list[idx].label = (label || list[idx].label).trim();
-      list[idx].uid = (uid || "").trim();
-      list[idx].status = (status || "Ready").trim();
+      const uid = prompt("UID / Number Note (no password stored)", "");
+      list.push({ id: `ID-${list.length + 1}`, label: (label || `Account ${list.length + 1}`).trim(), uid: (uid || "").trim(), status: "Ready" });
       saveIds(list);
     }
 
-    function deleteId(idx) {
+    function editId(i) {
       const list = getIds();
-      list.splice(idx, 1);
+      const label = prompt("ID Name", list[i].label);
+      if (label === null) return;
+      const uid = prompt("UID / Note", list[i].uid || "");
+      list[i].label = (label || list[i].label).trim();
+      list[i].uid = (uid || "").trim();
       saveIds(list);
-      log("ID slot deleted.");
     }
 
-    function resetAllIds() {
-      saveIds(getIds().map((x) => ({ ...x, status: "Ready" })));
-      log("All ID statuses reset to Ready.");
+    function delId(i) {
+      const list = getIds();
+      list.splice(i, 1);
+      saveIds(list);
     }
 
-    function clearAllIds() {
+    function resetIds() {
+      saveIds(getIds().map(x => ({ ...x, status: "Ready" })));
+      log("All IDs set to Ready.");
+    }
+
+    function stopAllIds() {
+      saveIds(getIds().map(x => ({ ...x, status: "Stopped" })));
+      log("All IDs stopped.");
+    }
+
+    function clearIds() {
       saveIds([]);
       log("All IDs cleared.");
     }
 
-    function addIdSlot() {
-      const list = getIds();
-      const label = prompt("New ID name", `Account ${list.length + 1}`);
-      if (!label) return;
-      const uid = prompt("UID / Note (no password)", "");
-      list.push({ id: `ID-${list.length + 1}`, label: label.trim(), uid: (uid || "").trim(), status: "Ready" });
-      saveIds(list);
+    function clearCode() {
+      document.getElementById("codeInput").value = "";
     }
 
-    function exportIds() {
-      const blob = new Blob([JSON.stringify(getIds(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "member-ids.json";
-      a.click();
+    function applyCode(rawCode, source = "Auto") {
+      let code = String(rawCode || "").trim();
+      if (!code) return;
+      if (flags.Filter) code = code.replace(/[^A-Za-z0-9_-]/g, "");
+      document.getElementById("codeInput").value = code;
+      navigator.clipboard?.writeText(code).catch(() => {});
+      log(`[${source}] Auto-copied & pasted: ${code}`);
     }
 
-    function importIds(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const data = JSON.parse(String(r.result || "[]"));
-          if (Array.isArray(data)) {
-            saveIds(data.map((x, i) => ({
-              id: x.id || `ID-${i + 1}`,
-              label: String(x.label || `Account ${i + 1}`),
-              uid: String(x.uid || ""),
-              status: String(x.status || "Ready")
-            })));
-            log(`Imported ${data.length} IDs.`);
-          }
-        } catch {
-          log("Invalid JSON.");
-        }
-      };
-      r.readAsText(f);
-    }
-
-    function setMode(mode, btn) {
-      document.querySelectorAll(".mode-pill").forEach((p) => p.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      if (mode === "feed") openTgPopup("feed");
-    }
-
-    function toggleBodyHide() {
-      const body = document.getElementById("panelBody");
-      const btn = document.getElementById("hideBtn");
-      const hidden = body.classList.toggle("hidden");
-      btn.textContent = hidden ? "SHOW ▼" : "HIDE ▲";
-    }
-
-    function updateMeta() {
-      const game = localStorage.getItem(KEYS.game) || "91 Club";
-      const exp = Number(localStorage.getItem(KEYS.exp) || "0");
-      const days = exp ? Math.max(0, Math.ceil((exp - Math.floor(Date.now() / 1000)) / 86400)) : 0;
-      document.getElementById("metaStatus").textContent =
-        `${game}${days ? ` • ${days}d left` : ""} • ${pollTimer ? "Polling" : "Idle"}`;
-    }
-
-    document.querySelectorAll(".game-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".game-tab").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        localStorage.setItem(KEYS.game, tab.dataset.game);
-        updateMeta();
-      });
-    });
-
-    function toggleFlag(btn, name) {
+    function toggleFlag(name) {
       flags[name] = !flags[name];
-      btn.classList.toggle("on", flags[name]);
-      btn.textContent = `${name}: ${flags[name] ? "ON" : "OFF"}`;
+      const map = { AUTO: "autoBtn", Shuffle: "shuffleBtn", Filter: "filterBtn" };
+      const el = document.getElementById(map[name]);
+      el.classList.toggle("on", flags[name]);
+      el.innerHTML = `${name}:<br>${flags[name] ? "ON" : "OFF"}`;
     }
 
     async function pasteCode() {
@@ -601,91 +772,207 @@
       }
     }
 
-    async function claimOne(idx) {
+    async function claimOne(i) {
       const code = document.getElementById("codeInput").value.trim();
-      if (!code) return log("Enter a gift code first.");
+      if (!code) return log("Enter gift code first.");
       const list = getIds();
-      list[idx].status = "Claiming...";
+      if (!list[i]) return;
+      list[i].status = "Claiming...";
       saveIds(list);
       navigator.clipboard?.writeText(code).catch(() => {});
-      await new Promise((r) => setTimeout(r, 350));
-      list[idx].status = "Queued / Copied";
+      await new Promise(r => setTimeout(r, 250));
+      list[i].status = "Queued / Copied";
       saveIds(list);
-      log(`${list[idx].id} (${list[idx].label}) -> ${code}`);
+      log(`${list[i].id} (${list[i].label}) -> ${code}`);
     }
 
-    async function runQueue() {
+    async function fireQueue() {
       let code = document.getElementById("codeInput").value.trim();
       if (!code) return log("No gift code to FIRE.");
-      if (flags.Filter) code = code.replace(/[^A-Za-z0-9_-]/g, "");
+      if (flags.Filter) {
+        code = code.replace(/[^A-Za-z0-9_-]/g, "");
+        document.getElementById("codeInput").value = code;
+      }
       const list = getIds();
       const order = list.map((_, i) => i);
       if (flags.Shuffle) order.sort(() => Math.random() - 0.5);
+      log(`FIRE ${code} across ${order.length} IDs (delay ${fireDelayMs}ms)...`);
       for (const i of order) {
         await claimOne(i);
-        await new Promise((r) => setTimeout(r, 500));
+        await new Promise(r => setTimeout(r, fireDelayMs));
       }
       log(`Done: ${code}`);
     }
 
-    function openExternalTgLogin() {
-      window.open(TG_WEB_LOGIN_URL, "tg_member_login", "width=420,height=640");
+    function loginAll() {
+      saveIds(getIds().map(x => ({ ...x, status: "Session Ready" })));
+      log("Login All marked ready for active IDs.");
     }
 
-    function retryTgEmbed() {
-      const frame = document.getElementById("miniFrame");
-      frame.removeAttribute("srcdoc");
-      frame.src = TG_WEB_LOGIN_URL;
+    function refreshAll() {
+      renderGamesBar();
+      renderIds();
+      pollOnce();
+      log("Refreshed games, IDs & poll state.");
     }
 
-    function openTgPopup(mode) {
-      const win = document.getElementById("miniWin");
-      const frame = document.getElementById("miniFrame");
-      win.style.display = "flex";
+    function openGiftPage() {
+      const active = localStorage.getItem(KEYS.activeGame) || getGames()[0].name;
+      const g = getGames().find(x => x.name === active);
+      if (g && g.gift) {
+        window.open(g.gift, "_blank", "noopener");
+      } else {
+        openTgPopup("feed");
+      }
+    }
 
-      if (mode === "login") {
-        document.getElementById("miniTitle").textContent = "Telegram Login Popup";
+    function toggleNotif() {
+      notifOn = !notifOn;
+      if (notifOn && "Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+      document.getElementById("notifBtn").textContent = `NOTIF: ${notifOn ? "ON" : "OFF"}`;
+    }
+
+    function cycleDelay() {
+      const steps = [250, 500, 1000, 1500];
+      fireDelayMs = steps[(steps.indexOf(fireDelayMs) + 1) % steps.length];
+      document.getElementById("delayBtn").textContent = `FIRE DELAY: ${fireDelayMs}ms`;
+    }
+
+    function clearCache() {
+      localStorage.removeItem(KEYS.ids);
+      localStorage.removeItem(KEYS.games);
+      localStorage.removeItem(KEYS.afterId);
+      feed = [];
+      renderGamesBar();
+      renderIds();
+      log("Cache cleared.");
+    }
+
+    function toggleHide() {
+      const body = document.getElementById("panelBody");
+      const btn = document.getElementById("hideBtn");
+      const hidden = body.classList.toggle("hidden");
+      btn.textContent = hidden ? "SHOW ▲" : "HIDE ▲";
+    }
+
+    function openModal(id) {
+      updateKeyMeta();
+      document.getElementById(id).style.display = "flex";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    function updateKeyMeta() {
+      const exp = Number(localStorage.getItem(KEYS.exp) || "0");
+      const days = exp ? Math.max(0, Math.ceil((exp - Math.floor(Date.now() / 1000)) / 86400)) : 0;
+      document.getElementById("keyMeta").textContent =
+        `Device: ${devId()}${days ? ` • ${days}d left` : ""}`;
+    }
+
+    /* In-Panel Rainbow TG Popup */
+    function renderTgPopupContent() {
+      const frame = document.getElementById("tgFrame");
+      if (tgMode === "web") {
+        document.getElementById("tgSubText").textContent = "TG Web embed (if blocked, switch to Feed)";
         frame.removeAttribute("srcdoc");
-        frame.src = TG_WEB_LOGIN_URL;
+        frame.src = TG_WEB_URL;
         return;
       }
-
-      document.getElementById("miniTitle").textContent = "Live Drops Feed";
-      const rows = feedHistory.slice(0, 15).map((m) => `
+      document.getElementById("tgSubText").textContent = "In-panel TG live feed • Auto-copy & paste";
+      const rows = feed.slice(0, 20).map((m) => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #1e293b;gap:8px;">
           <div>
             <div style="font-weight:700;font-size:14px;">${m.code}</div>
-            <div style="font-size:11px;color:#94a3b8;">${m.time || ""}</div>
+            <div style="font-size:11px;color:#94a3b8;">${m.time}</div>
           </div>
           <button onclick="parent.postMessage({type:'USE_CODE',code:'${m.code}'},'*')"
             style="background:#16a34a;color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;">
             Copy &amp; Paste
           </button>
         </div>
-      `).join("") || "<div style='color:#94a3b8;padding:8px;'>Auto Poll ON karo—naye codes yahan aate hi claimer mein auto-paste honge.</div>";
-
+      `).join("") || "<div style='color:#94a3b8;padding:10px;'>Live codes yahan aate hi claimer mein auto-paste honge.</div>";
       frame.removeAttribute("src");
-      frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:system-ui;background:#0b0f17;color:#e2e8f0;padding:10px;margin:0;">
-        <h3 style="margin:0 0 8px;font-size:14px;">Live Gift Codes</h3>${rows}
-      </body></html>`;
+      frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:system-ui;background:#090d14;color:#e2e8f0;padding:10px;margin:0;">${rows}</body></html>`;
     }
 
-    function closeMini() {
-      const win = document.getElementById("miniWin");
-      const frame = document.getElementById("miniFrame");
-      win.style.display = "none";
+    function openTgPopup(mode = "feed") {
+      tgMode = mode === "tg" ? "web" : "feed";
+      document.getElementById("tgPopup").style.display = "block";
+      renderTgPopupContent();
+    }
+
+    function switchTgMode() {
+      tgMode = tgMode === "feed" ? "web" : "feed";
+      renderTgPopupContent();
+    }
+
+    function closeTgPopup() {
+      const frame = document.getElementById("tgFrame");
+      document.getElementById("tgPopup").style.display = "none";
       frame.removeAttribute("src");
       frame.removeAttribute("srcdoc");
     }
 
+    function toggleTgPoll() {
+      togglePoll();
+      const active = Boolean(pollTimer);
+      document.getElementById("tgToggleBtn").textContent = active ? "STOP" : "START";
+      document.getElementById("tgToggleBtn").style.background = active ? "#dc2626" : "#f59e0b";
+      document.getElementById("tgLiveTag").textContent = active ? "Live | 4s Poll" : "Stopped";
+    }
+
+    function resizeTg(delta) {
+      const win = document.getElementById("tgPopup");
+      win.style.width = Math.max(250, Math.min(window.innerWidth - 16, win.offsetWidth + delta)) + "px";
+      win.style.height = Math.max(220, Math.min(window.innerHeight - 104, win.offsetHeight + delta)) + "px";
+    }
+
+    // Drag & Resize inside panel
+    (() => {
+      const win = document.getElementById("tgPopup");
+      const bar = document.getElementById("tgDragBar");
+      const handle = document.getElementById("tgResizeHandle");
+      let mode = null, sx = 0, sy = 0, ox = 0, oy = 0, ow = 0, oh = 0;
+
+      bar.addEventListener("pointerdown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        mode = "drag"; sx = e.clientX; sy = e.clientY;
+        const r = win.getBoundingClientRect();
+        ox = r.left; oy = r.top;
+        bar.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        mode = "resize"; sx = e.clientX; sy = e.clientY;
+        ow = win.offsetWidth; oh = win.offsetHeight;
+        handle.setPointerCapture(e.pointerId);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!mode) return;
+        if (mode === "drag") {
+          win.style.left = Math.max(6, Math.min(window.innerWidth - win.offsetWidth - 6, ox + (e.clientX - sx))) + "px";
+          win.style.top = Math.max(6, Math.min(window.innerHeight - win.offsetHeight - 6, oy + (e.clientY - sy))) + "px";
+        } else {
+          win.style.width = Math.max(250, Math.min(window.innerWidth - 16, ow + (e.clientX - sx))) + "px";
+          win.style.height = Math.max(220, Math.min(window.innerHeight - 104, oh + (e.clientY - sy))) + "px";
+        }
+      });
+      window.addEventListener("pointerup", () => { mode = null; });
+    })();
+
     function togglePoll() {
-      const btn = document.getElementById("pollBtn");
       if (pollTimer) {
         clearInterval(pollTimer); pollTimer = null;
-        btn.textContent = "Auto Poll: OFF"; updateMeta(); return;
+        document.getElementById("pollMenuBtn").textContent = "AUTO POLL: OFF";
+        return;
       }
-      btn.textContent = "Auto Poll: ON"; updateMeta();
-      pollOnce(); pollTimer = setInterval(pollOnce, 4000);
+      document.getElementById("pollMenuBtn").textContent = "AUTO POLL: ON";
+      pollOnce();
+      pollTimer = setInterval(pollOnce, 4000);
     }
 
     async function pollOnce() {
@@ -700,13 +987,12 @@
         const data = await res.json();
         if (!data.empty && data.code) {
           localStorage.setItem(KEYS.afterId, String(data.id));
-          feedHistory.unshift({ code: data.code, time: new Date().toLocaleTimeString() });
-          applyCode(data.code, "TG Auto");
-          if (document.getElementById("miniWin").style.display === "flex" &&
-              document.getElementById("miniTitle").textContent === "Live Drops Feed") {
-            openTgPopup("feed");
+          feed.unshift({ code: data.code, time: new Date().toLocaleTimeString() });
+          applyCode(data.code, "TG Live");
+          if (document.getElementById("tgPopup").style.display === "block" && tgMode === "feed") {
+            renderTgPopupContent();
           }
-          if (flags.AUTO) await runQueue();
+          if (flags.AUTO) await fireQueue();
         }
       } catch {}
     }
@@ -714,7 +1000,7 @@
     async function verifyKey() {
       const key = document.getElementById("keyInput").value.trim().toUpperCase();
       const err = document.getElementById("gateErr");
-      err.style.color = "#f87171"; err.textContent = "";
+      err.textContent = "";
       if (!key) return (err.textContent = "Key enter karo");
       try {
         const res = await fetch(`${API_BASE}/api/auth/verify`, {
@@ -735,13 +1021,17 @@
     function unlockPanel() {
       document.getElementById("keyGate").classList.add("hidden");
       document.getElementById("panelApp").classList.remove("hidden");
+      renderGamesBar();
       renderIds();
-      updateMeta();
+      updateKeyMeta();
+      log("King Gift Panel ready.");
     }
 
     function lockPanel() {
       if (pollTimer) clearInterval(pollTimer);
-      pollTimer = null; closeMini();
+      pollTimer = null;
+      closeTgPopup();
+      ["menuModal", "idsModal", "gamesModal", "editGameModal"].forEach(closeModal);
       localStorage.removeItem(KEYS.token);
       document.getElementById("panelApp").classList.add("hidden");
       document.getElementById("keyGate").classList.remove("hidden");
