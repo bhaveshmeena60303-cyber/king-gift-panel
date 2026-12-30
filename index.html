@@ -25,7 +25,7 @@
       min-height: 100vh;
     }
 
-    /* Key Gate */
+    /* Key Gate (3 Controls Only) */
     .gate-backdrop {
       position: fixed;
       inset: 0;
@@ -133,6 +133,8 @@
       font-size: 15px;
       width: 100%;
       outline: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
     .code-input:focus { border-color: #f97316; }
     .x-btn { background: linear-gradient(180deg, #b91c1c, #7f1d1d); color: #fff; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
@@ -163,7 +165,7 @@
     .manage-btn { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: 0; border-radius: 10px; padding: 13px 10px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .tg-btn { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border: 0; border-radius: 10px; padding: 13px 10px; font-size: 14px; font-weight: 900; cursor: pointer; }
 
-    .status-strip { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); padding: 0 4px; }
+    .status-strip { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); padding: 0 4px; gap: 8px; flex-wrap: wrap; }
     .log-box {
       background: #060910;
       border: 1px solid rgba(148, 163, 184, 0.25);
@@ -222,7 +224,8 @@
     }
     .tg-popup-inner { width: 100%; height: 100%; background: #0b101a; border-radius: 11px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
     .tg-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; background: #141c2d; border-bottom: 1px solid var(--border); cursor: move; user-select: none; touch-action: none; }
-    .tg-sub { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 8px; background: #0f1624; border-bottom: 1px solid var(--border); font-size: 11px; color: #fde047; }
+    .tg-sub { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 8px; background: #0f1624; border-bottom: 1px solid var(--border); font-size: 11px; color: #fde047; flex-wrap: wrap; }
+    .tg-lock-bar { display: flex; gap: 5px; padding: 5px 8px; background: #0a0f18; border-bottom: 1px solid var(--border); align-items: center; }
     .tg-frame { flex: 1; width: 100%; border: 0; background: #080c14; }
     .tg-frame.no-pointer { pointer-events: none; }
     .tg-feed { flex: 1; overflow: auto; padding: 8px; display: grid; gap: 6px; background: #080c14; }
@@ -273,7 +276,7 @@
       <div id="gamesRow" class="games-row"></div>
 
       <div class="code-row">
-        <input id="codeInput" class="code-input" type="text" placeholder="🎁 Please Enter The Gift Code Here" />
+        <input id="codeInput" class="code-input" type="text" placeholder="🎁 Please Enter The Gift Code Here (Long-press / Ctrl+V also works)" />
         <button class="x-btn" type="button" onclick="clearCode()">X</button>
       </div>
 
@@ -299,7 +302,7 @@
 
       <div class="status-strip">
         <span id="statusLeft">🎮 91 Club • Ready</span>
-        <span id="statusRight">🛡️ Duplicate Guard: ON</span>
+        <span id="statusRight">🔒 1-Channel Lock • Dup Guard ON</span>
       </div>
 
       <div id="logBox" class="log-box"></div>
@@ -401,7 +404,14 @@
           <button class="mini-btn" style="background:#1e293b;padding:3px 7px;" type="button" onclick="snapTg('half')">M</button>
           <button class="mini-btn" style="background:#1e293b;padding:3px 7px;" type="button" onclick="snapTg('expand')">L</button>
         </div>
-        <button class="mini-btn" style="background:#2563eb;padding:3px 8px;" type="button" onclick="switchTgMode()">Feed / Web</button>
+        <div style="display:flex;gap:4px;">
+          <button id="channelLockBtn" class="mini-btn" style="background:#15803d;padding:3px 7px;" type="button" onclick="toggleChannelLock()">🔒 Locked</button>
+          <button class="mini-btn" style="background:#2563eb;padding:3px 8px;" type="button" onclick="switchTgMode()">Feed / Web</button>
+        </div>
+      </div>
+      <div class="tg-lock-bar">
+        <input id="activeChannelInput" class="code-input" style="padding:6px 8px;font-size:12px;" type="text" placeholder="1 Channel slug (e.g. GiftCodeAreaOffical1)" />
+        <button class="mini-btn" style="background:#0f766e;padding:6px 9px;" type="button" onclick="applyActiveChannel()">Set</button>
       </div>
       <div id="tgFeedBox" class="tg-feed"></div>
       <iframe id="tgFrame" class="tg-frame hidden" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
@@ -423,6 +433,7 @@
       exp: "kgp_expires_at",
       dev: "kgp_device_id",
       activeGame: "kgp_active_game",
+      activeChannel: "kgp_active_channel",
       afterId: "kgp_after_id",
       ids: "kgp_ids_v3",
       games: "kgp_games_v1"
@@ -446,6 +457,7 @@
     let notifOn = false;
     let fireDelayMs = 500;
     let tgMode = "feed";
+    let channelLocked = true;
     let editingGameIndex = -1;
     let flags = { AUTO: false, Shuffle: false, Filter: false };
     let feed = [];
@@ -458,6 +470,10 @@
         localStorage.setItem(KEYS.dev, id);
       }
       return id;
+    }
+
+    function releasePointerLocks() {
+      document.getElementById("tgFrame").classList.remove("no-pointer");
     }
 
     function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -485,6 +501,7 @@
     }
 
     function autoSwitchGame(text) {
+      if (channelLocked) return;
       const lower = String(text || "").toLowerCase();
       if (!lower) return;
       const hit = getGames().find((g) => lower.includes(g.name.toLowerCase()));
@@ -499,6 +516,8 @@
       const game = localStorage.getItem(KEYS.activeGame) || getGames()[0].name;
       const state = pollTimer ? "Live Polling" : "Ready";
       document.getElementById("statusLeft").textContent = `🎮 ${game} • ${state}`;
+      document.getElementById("statusRight").textContent =
+        `${channelLocked ? "🔒 1-Channel Lock" : "🔓 Switchable"} • Dup Guard ON`;
     }
 
     function applyCode(raw, source = "Auto", skipDup = false) {
@@ -509,7 +528,8 @@
         return false;
       }
       seenCodes.add(cleaned.toUpperCase());
-      document.getElementById("codeInput").value = cleaned;
+      const inp = document.getElementById("codeInput");
+      inp.value = cleaned;
       navigator.clipboard?.writeText(cleaned).catch(() => {});
       log(`✅ [${source}] Pasted & copied: ${cleaned}`);
       return true;
@@ -744,10 +764,7 @@
       saveIds(list);
     }
 
-    function delBySlot(slotId) {
-      saveIds(getIds().filter((x) => x.slotId !== slotId));
-    }
-
+    function delBySlot(slotId) { saveIds(getIds().filter((x) => x.slotId !== slotId)); }
     function resetIds() { saveIds(getIds().map((x) => ({ ...x, status: "Ready" }))); log("✅ All IDs set to Ready."); }
     function stopAllIds() { saveIds(getIds().map((x) => ({ ...x, status: "Stopped" }))); log("🛑 All IDs stopped."); }
     function clearIds() { saveIds([]); log("🗑️ All IDs cleared."); }
@@ -764,19 +781,20 @@
     }
 
     async function smartPaste() {
+      releasePointerLocks();
+      const inp = document.getElementById("codeInput");
       try {
-        const txt = (await navigator.clipboard.readText()).trim();
-        if (txt) {
-          applyCode(txt, "Clipboard", false);
-          return;
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const txt = (await navigator.clipboard.readText()).trim();
+          if (txt && applyCode(txt, "Clipboard", false)) return;
         }
       } catch {}
       if (feed.length && feed[0].code) {
         applyCode(feed[0].code, "Last Feed", false);
         return;
       }
-      document.getElementById("codeInput").focus();
-      log("⚠️ Clipboard empty/blocked — input box focused.");
+      inp.focus();
+      log("⚠️ Clipboard paste blocked/empty — box mein long-press ya Ctrl+V se paste karo.");
     }
 
     async function claimBySlot(slotId) {
@@ -884,7 +902,7 @@
       document.getElementById("hideBtn").textContent = hidden ? "SHOW ▲" : "HIDE ▲";
     }
 
-    function openModal(id) { document.getElementById(id).style.display = "flex"; }
+    function openModal(id) { releasePointerLocks(); document.getElementById(id).style.display = "flex"; }
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
     function updateKeyMeta() {
@@ -893,14 +911,39 @@
       document.getElementById("keyMeta").textContent = `Device: ${devId()}${days ? ` • ${days}d left` : ""}`;
     }
 
-    /* TG Popup */
+    /* Single-Channel Lock + TG Popup */
+    function getActiveChannel() {
+      return localStorage.getItem(KEYS.activeChannel) || "GiftCodeAreaOffical1";
+    }
+
+    function toggleChannelLock() {
+      channelLocked = !channelLocked;
+      const btn = document.getElementById("channelLockBtn");
+      btn.textContent = channelLocked ? "🔒 Locked" : "🔓 Switch";
+      btn.style.background = channelLocked ? "#15803d" : "#d97706";
+      updateStatusBar();
+      log(channelLocked ? "🔒 Single-channel lock ON." : "🔓 Channel switch enabled.");
+    }
+
+    function applyActiveChannel() {
+      const raw = document.getElementById("activeChannelInput").value.trim().replace(/^@/, "");
+      if (!raw) return;
+      localStorage.setItem(KEYS.activeChannel, raw);
+      feed = [];
+      renderTgFeed();
+      if (tgMode === "web") {
+        document.getElementById("tgFrame").src = `${TG_WEB_URL}#@${encodeURIComponent(raw)}`;
+      }
+      log(`📡 Active channel set to @${raw} (single-channel replaced).`);
+    }
+
     function renderTgFeed() {
       const box = document.getElementById("tgFeedBox");
       box.innerHTML = "";
       if (!feed.length) {
         const empty = document.createElement("div");
         empty.style.cssText = "color:#94a3b8;padding:12px;font-size:12px;";
-        empty.textContent = "Auto Poll ON karo — live codes yahan aate hi claimer mein auto-paste honge.";
+        empty.textContent = `Active: @${getActiveChannel()} • Auto Poll ON karo ya copy karke PASTE dabao.`;
         box.appendChild(empty);
         return;
       }
@@ -931,10 +974,11 @@
     function renderTgPopupContent() {
       const frame = document.getElementById("tgFrame");
       const feedBox = document.getElementById("tgFeedBox");
+      document.getElementById("activeChannelInput").value = getActiveChannel();
       if (tgMode === "web") {
         feedBox.classList.add("hidden");
         frame.classList.remove("hidden");
-        frame.src = TG_WEB_URL;
+        frame.src = `${TG_WEB_URL}#@${encodeURIComponent(getActiveChannel())}`;
         return;
       }
       frame.classList.add("hidden");
@@ -956,6 +1000,7 @@
     }
 
     function minimizeTgPopup() {
+      releasePointerLocks();
       document.getElementById("tgPopup").style.display = "none";
       document.getElementById("tgPill").style.display = "block";
     }
@@ -967,6 +1012,7 @@
 
     function closeTgPopup() {
       const frame = document.getElementById("tgFrame");
+      releasePointerLocks();
       document.getElementById("tgPopup").style.display = "none";
       document.getElementById("tgPill").style.display = "none";
       frame.removeAttribute("src");
@@ -975,7 +1021,7 @@
     function snapTg(size) {
       const win = document.getElementById("tgPopup");
       if (size === "compact") {
-        win.style.width = "260px"; win.style.height = "260px";
+        win.style.width = "260px"; win.style.height = "270px";
       } else if (size === "half") {
         win.style.width = Math.min(window.innerWidth - 20, 380) + "px";
         win.style.height = Math.min(window.innerHeight - 110, 460) + "px";
@@ -1045,7 +1091,7 @@
       window.addEventListener("pointerup", () => {
         if (!mode) return;
         mode = null;
-        frame.classList.remove("no-pointer");
+        releasePointerLocks();
       });
     })();
 
