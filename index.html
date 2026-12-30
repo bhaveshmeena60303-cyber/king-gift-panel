@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Gift Code Claimer Pro</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: rgba(15, 23, 42, 0.85);
+      --card: rgba(30, 41, 59, 0.72);
+      --border: rgba(56, 189, 248, 0.25);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0f2942 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app { width: 100%; max-width: 460px; display: grid; gap: 10px; align-content: start; }
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; color: #4ade80; font-weight: 700; }
+    .title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .stat { background: var(--card); border: 1px solid rgba(148,163,184,0.18); border-radius: 12px; padding: 8px 4px; }
+    .stat small { display: block; color: var(--muted); font-size: 10px; }
+    .stat strong { font-size: 13px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      white-space: nowrap; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.22); background: var(--card);
+      color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { border-color: var(--cyan); background: rgba(56,189,248,0.18); }
+    .row { display: flex; gap: 8px; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.25); background: #05080f;
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus { border-color: var(--cyan); }
+    button {
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+      color: #fff; font-weight: 700; cursor: pointer; padding: 10px 12px;
+    }
+    button:active { transform: scale(0.98); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .fire {
+      grid-column: span 2;
+      background: linear-gradient(90deg, #dc2626, #ea580c);
+      font-size: 15px; font-weight: 900;
+    }
+    .btn-dark { background: var(--card); }
+    .btn-green { background: var(--green); }
+    .btn-blue { background: var(--blue); }
+    .btn-purple { background: var(--purple); }
+    .btn-amber { background: var(--amber); }
+    .btn-red { background: var(--red); }
+    .on { border-color: #4ade80 !important; box-shadow: 0 0 0 1px rgba(74,222,128,0.4) inset; }
+    .log {
+      background: #05070c; border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 12px; padding: 10px; height: 165px; overflow-y: auto;
+      font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.45;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.82);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: grid; gap: 10px;
+    }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #070b14; border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 12px; padding: 9px 10px; font-size: 13px;
+    }
+    .gate {
+      position: fixed; inset: 0; background: #05080f; z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .gate.open { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="gate" id="gate">
+    <div class="glass" style="width:100%;max-width:380px;display:grid;gap:10px">
+      <div class="title">Member Access Key</div>
+      <small style="color:var(--muted)">Channel key daalo (Demo key: <b>VIP30</b>)</small>
+      <input id="keyInput" placeholder="Enter access key" />
+      <button class="btn-green" id="unlockBtn">Unlock Panel</button>
+      <div id="gateErr" style="color:#f87171;font-size:12px"></div>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="glass header">
+      <div>
+        <div class="badge">● PANEL READY • LOCAL MODE</div>
+        <div class="title">AUTO GIFT CODE CLAIMER PRO</div>
+      </div>
+      <button class="btn-dark" id="openModalBtn">⚙ Games</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>GAMES</small><strong id="stGames">0</strong></div>
+      <div class="stat"><small>ACTIVE</small><strong id="stActive">0</strong></div>
+      <div class="stat"><small>MULTI</small><strong id="stMulti">1x</strong></div>
+      <div class="stat"><small>DELAY</small><strong id="stDelay">420ms</strong></div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="glass" style="display:grid;gap:8px">
+      <div class="row">
+        <input id="codeInput" placeholder="Enter Gift Code Here..." />
+        <button class="btn-red" id="clearBtn">✕</button>
+      </div>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <button class="btn-dark" id="pasteBtn" style="padding:7px 10px;font-size:12px">📋 Paste</button>
+        <span id="selectedLabel" style="font-size:12px;color:var(--cyan)">Selected: -</span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <button class="btn-dark" id="autoBtn">AUTO: OFF</button>
+      <button class="btn-dark" id="shuffleBtn">SHUFFLE: OFF</button>
+      <button class="btn-dark" id="multiBtn">MULTI: 1x</button>
+      <button class="btn-dark" id="filterBtn">FILTER: ON</button>
+      <button class="fire" id="fireBtn">🔥 FIRE QUEUE</button>
+    </div>
+
+    <div class="grid-2">
+      <button class="btn-blue" id="loginAllBtn">Login All</button>
+      <button class="btn-purple" id="giftPageBtn">Gift Page</button>
+      <button class="btn-green" id="manageBtn">Manage IDs / URLs</button>
+      <button class="btn-amber" id="delayBtn">Delay: 420ms</button>
+    </div>
+
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <strong>Game & URL Configuration</strong>
+        <button class="btn-red" id="closeModalBtn" style="padding:6px 10px">✕</button>
+      </div>
+      <div id="gameList" style="display:grid;gap:8px"></div>
+      <input id="gName" placeholder="Game Name (e.g. 91 Club)" />
+      <input id="gLogin" placeholder="Login URL" />
+      <input id="gRedeem" placeholder="Redeem URL" />
+      <button class="btn-green" id="addGameBtn">+ Save Game</button>
+      <button class="btn-dark" id="resetBtn">Reset Defaults</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tg_claimer_panel_v1";
+    const KEY_STORAGE = "tg_claimer_access_v1";
+    const DEMO_KEY = "VIP30";
+    const KEY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+    const defaults = {
+      selected: 0,
+      delay: 420,
+      multi: 1,
+      auto: false,
+      shuffle: false,
+      filter: true,
+      games: [
+        { name: "91 Club", active: true, login: "", redeem: "" },
+        { name: "Jalwa", active: true, login: "", redeem: "" },
+        { name: "Ok Win", active: true, login: "", redeem: "" },
+        { name: "BDG Win", active: false, login: "", redeem: "" },
+        { name: "Raja Game", active: true, login: "", redeem: "" }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || structuredClone(defaults);
+    let timer = null;
+    const $ = (id) => document.getElementById(id);
+
+    function log(msg) {
+      const el = $("log");
+      const t = new Date().toTimeString().slice(0, 8);
+      el.innerHTML += `<div><span style="color:#64748b">[${t}]</span> ${msg}</div>`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function render() {
+      $("stGames").textContent = state.games.length;
+      $("stActive").textContent = state.games.filter(g => g.active).length;
+      $("stMulti").textContent = state.multi + "x";
+      $("stDelay").textContent = state.delay + "ms";
+      $("delayBtn").textContent = `Delay: ${state.delay}ms`;
+      $("multiBtn").textContent = `MULTI: ${state.multi}x`;
+      $("autoBtn").textContent = `AUTO: ${state.auto ? "ON" : "OFF"}`;
+      $("autoBtn").classList.toggle("on", state.auto);
+      $("shuffleBtn").textContent = `SHUFFLE: ${state.shuffle ? "ON" : "OFF"}`;
+      $("shuffleBtn").classList.toggle("on", state.shuffle);
+      $("filterBtn").textContent = `FILTER: ${state.filter ? "ON" : "OFF"}`;
+      $("filterBtn").classList.toggle("on", state.filter);
+
+      const tabs = $("tabs");
+      tabs.innerHTML = "";
+      state.games.forEach((g, i) => {
+        const b = document.createElement("button");
+        b.className = "tab" + (i === state.selected ? " active" : "");
+        b.textContent = (g.active ? "● " : "○ ") + g.name;
+        b.onclick = () => { state.selected = i; save(); };
+        tabs.appendChild(b);
+      });
+
+      const cur = state.games[state.selected];
+      $("selectedLabel").textContent = "Selected: " + (cur ? cur.name : "-");
+
+      const list = $("gameList");
+      list.innerHTML = "";
+      state.games.forEach((g, i) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `<div><b>${g.name}</b><div style="font-size:11px;color:#94a3b8">${g.redeem || "No redeem URL"}</div></div>`;
+        const right = document.createElement("div");
+        right.className = "row";
+        const tog = document.createElement("button");
+        tog.className = g.active ? "btn-green" : "btn-dark";
+        tog.style.padding = "5px 8px";
+        tog.textContent = g.active ? "ON" : "OFF";
+        tog.onclick = () => { g.active = !g.active; save(); };
+        const del = document.createElement("button");
+        del.className = "btn-red";
+        del.style.padding = "5px 8px";
+        del.textContent = "✕";
+        del.onclick = () => {
+          state.games.splice(i, 1);
+          state.selected = Math.max(0, Math.min(state.selected, state.games.length - 1));
+          save();
+        };
+        right.append(tog, del);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    async function fireQueue() {
+      const code = $("codeInput").value.trim();
+      if (!code) return log("<span style='color:#f87171'>Enter a gift code first.</span>");
+      let q = state.games.filter(g => !state.filter || g.active);
+      if (state.shuffle) q = [...q].sort(() => Math.random() - 0.5);
+      log(`Firing <b>${code}</b> across ${q.length} games...`);
+      for (const g of q) {
+        for (let m = 1; m <= state.multi; m++) {
+          log(`<span style='color:#38bdf8'>${g.name}</span> tap ${m}/${state.multi}`);
+          if (g.redeem) window.open(g.redeem, "_blank", "noopener");
+          await new Promise(r => setTimeout(r, state.delay));
+        }
+      }
+      log("<span style='color:#4ade80'>Queue finished.</span>");
+    }
+
+    // Access check (30-day local demo)
+    const savedKey = JSON.parse(localStorage.getItem(KEY_STORAGE) || "null");
+    if (!savedKey || Date.now() > savedKey.exp) $("gate").classList.add("open");
+
+    $("unlockBtn").onclick = () => {
+      if ($("keyInput").value.trim().toUpperCase() === DEMO_KEY) {
+        localStorage.setItem(KEY_STORAGE, JSON.stringify({ exp: Date.now() + KEY_TTL_MS }));
+        $("gate").classList.remove("open");
+        log("30-day member access unlocked.");
+      } else {
+        $("gateErr").textContent = "Invalid key. Use VIP30 for demo.";
+      }
+    };
+
+    $("fireBtn").onclick = fireQueue;
+    $("clearBtn").onclick = () => { $("codeInput").value = ""; };
+    $("pasteBtn").onclick = async () => {
+      try { $("codeInput").value = await navigator.clipboard.readText(); }
+      catch { log("Clipboard blocked by browser."); }
+    };
+    $("autoBtn").onclick = () => {
+      state.auto = !state.auto;
+      clearInterval(timer);
+      if (state.auto) timer = setInterval(fireQueue, Math.max(2500, state.delay * 4));
+      save();
+    };
+    $("shuffleBtn").onclick = () => { state.shuffle = !state.shuffle; save(); };
+    $("filterBtn").onclick = () => { state.filter = !state.filter; save(); };
+    $("multiBtn").onclick = () => { state.multi = state.multi >= 3 ? 1 : state.multi + 1; save(); };
+    $("delayBtn").onclick = () => { state.delay = state.delay === 420 ? 800 : state.delay === 800 ? 250 : 420; save(); };
+    $("loginAllBtn").onclick = () => state.games.forEach(g => g.active && g.login && window.open(g.login, "_blank", "noopener"));
+    $("giftPageBtn").onclick = () => { const g = state.games[state.selected]; g?.redeem && window.open(g.redeem, "_blank", "noopener"); };
+    $("openModalBtn").onclick = () => $("modalBg").classList.add("open");
+    $("manageBtn").onclick = () => $("modalBg").classList.add("open");
+    $("closeModalBtn").onclick = () => $("modalBg").classList.remove("open");
+    $("addGameBtn").onclick = () => {
+      const name = $("gName").value.trim();
+      if (!name) return;
+      state.games.push({ name, active: true, login: $("gLogin").value.trim(), redeem: $("gRedeem").value.trim() });
+      $("gName").value = $("gLogin").value = $("gRedeem").value = "";
+      save();
+    };
+    $("resetBtn").onclick = () => { state = structuredClone(defaults); save(); };
+
+    render();
+    log("Ready to share as a single HTML file.");
+  </script>
+</body>
+</html>
