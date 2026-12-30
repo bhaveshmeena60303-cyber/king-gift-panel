@@ -6,16 +6,16 @@
   <title>King Gift Panel</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #131a26;
-      --card: #192232;
-      --text: #eef3fb;
+      --bg: #07090e;
+      --panel: #11151f;
+      --card: #181e2c;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #16a34a;
-      --accent-2: #2563eb;
-      --warn: #d97706;
-      --danger: #dc2626;
-      --border: rgba(255, 255, 255, 0.1);
+      --orange: #ea580c;
+      --green: #16a34a;
+      --red: #b91c1c;
+      --blue: #2563eb;
+      --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; }
     body {
@@ -24,71 +24,200 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      padding-bottom: 72px;
     }
-    .app {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 14px;
-      display: grid;
-      gap: 12px;
+
+    /* Key Gate */
+    .gate-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 11, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9000;
     }
-    .topbar, .card {
+    .gate-card {
+      width: min(100%, 390px);
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
     }
-    .topbar {
+    .gate-card h2 { margin: 0; text-align: center; font-size: 19px; }
+    .gate-btn, .gate-link {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .gate-link-primary {
+      background: rgba(37, 99, 235, 0.18);
+      color: #60a5fa;
+    }
+    .err { min-height: 18px; text-align: center; font-size: 13px; color: #f87171; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(90deg, #3b0d0c, #1a1014, #2a0c0c);
+      border-bottom: 1px solid rgba(234, 88, 12, 0.45);
+      padding: 10px 12px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
       justify-content: space-between;
-    }
-    .tabs, .row {
-      display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
     }
-    button, input, select {
-      border-radius: 8px;
+    .brand { text-align: center; line-height: 1.2; flex: 1; }
+    .brand-title { font-size: 14px; font-weight: 800; color: #fdba74; }
+    .mode-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 10px;
+      background: #0d111a;
+      border-bottom: 1px solid var(--border);
+    }
+    .mode-pill {
+      background: var(--card);
+      color: #e2e8f0;
       border: 1px solid var(--border);
-      padding: 9px 12px;
-      font-size: 14px;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .mode-pill.active { background: #eab308; color: #111827; border-color: #fde047; }
+    .hdr-btn {
+      background: var(--card);
       color: var(--text);
-      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    button { cursor: pointer; font-weight: 600; }
-    .btn-green { background: var(--accent); border: 0; color: #fff; }
-    .btn-blue { background: var(--accent-2); border: 0; color: #fff; }
-    .btn-warn { background: var(--warn); border: 0; color: #fff; }
-    .btn-red { background: var(--danger); border: 0; color: #fff; }
-    .code-box {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .code-box input { flex: 1; font-size: 16px; letter-spacing: 0.5px; }
-    .ids-grid {
+
+    /* Main Body */
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
+      gap: 10px;
     }
-    .id-card {
+    .games-bar { display: flex; gap: 6px; overflow-x: auto; }
+    .game-tab {
       background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .game-tab.active { background: var(--orange); border-color: #fb923c; }
+
+    .code-row { display: flex; gap: 6px; align-items: stretch; }
+    input, button { font-family: inherit; color: var(--text); }
+    .code-input {
+      flex: 1;
+      min-width: 0;
+      background: #121722;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 12px;
+      font-size: 15px;
+    }
+    .clear-btn {
+      width: 44px;
+      background: #7f1d1d;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .ctrl-btn {
+      background: #232a3a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctrl-btn.on { background: var(--green); }
+    .fire-btn {
+      background: linear-gradient(180deg, #991b1b, #5c1010);
+      border: 1px solid #ef4444;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .panel-card {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
       display: grid;
+      gap: 8px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .btn-sm {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .btn-green { background: var(--green); border: 0; }
+    .btn-blue { background: var(--blue); border: 0; }
+    .btn-red { background: var(--red); border: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .ids-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .id-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      display: grid;
       gap: 6px;
     }
-    .muted { color: var(--muted); font-size: 13px; }
+
     .log {
-      max-height: 180px;
+      max-height: 140px;
       overflow: auto;
-      background: #090d14;
+      background: #06080d;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px;
@@ -97,67 +226,62 @@
       white-space: pre-line;
     }
 
-    /* Key Gate Modal (No URL input) */
-    .gate-backdrop {
+    /* Bottom TG Login Dock */
+    .bottom-dock {
       position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 14, 0.9);
+      left: 0; right: 0; bottom: 0;
+      background: #0d121d;
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
       display: flex;
+      gap: 8px;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9000;
+      justify-content: space-between;
+      z-index: 9300;
     }
-    .gate-card {
-      width: min(100%, 400px);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: grid;
-      gap: 10px;
-    }
-    .gate-card h2 { margin: 0; font-size: 19px; text-align: center; }
-    .gate-link {
-      display: block;
-      text-align: center;
-      color: #60a5fa;
-      text-decoration: none;
-      font-size: 13px;
-      padding: 8px;
-      border-radius: 8px;
-      background: rgba(37, 99, 235, 0.14);
-    }
-    .err { color: #f87171; font-size: 13px; min-height: 18px; text-align: center; }
 
-    /* Mini Window inside current display only (No URL bar) */
-    .mini-window {
+    /* Floating TG Login / Live Popup */
+    .mini-win {
       position: fixed;
-      right: 12px;
-      bottom: 12px;
-      width: min(92vw, 380px);
+      left: 10px;
+      right: 10px;
+      bottom: 62px;
+      margin: 0 auto;
+      max-width: 440px;
       height: min(64vh, 520px);
-      background: var(--panel);
-      border: 2px solid #38bdf8;
       border-radius: 12px;
-      overflow: hidden;
+      padding: 2px;
+      background: linear-gradient(135deg, #22d3ee, #a855f7, #f97316, #22c55e);
       display: none;
       flex-direction: column;
-      z-index: 9500;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      z-index: 9600;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.7);
     }
-    .mini-header {
+    .mini-inner {
+      flex: 1;
+      background: #0d121c;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mini-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       padding: 8px 10px;
-      background: #0e1522;
+      background: #141b29;
       border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
     }
-    .mini-header button { padding: 4px 8px; font-size: 12px; }
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      background: #101622;
+      border-bottom: 1px solid var(--border);
+    }
     .mini-frame {
       flex: 1;
       width: 100%;
@@ -173,129 +297,138 @@
     <div class="gate-card">
       <h2>King Gift Panel Access</h2>
       <div class="muted" style="text-align:center;">First login se 30-day key chalegi (1 key = 1 device)</div>
-      <input id="keyInput" type="text" placeholder="KING-ODLNRS ya KGP-..." autocomplete="off" />
-      <button id="verifyBtn" class="btn-green" type="button">VERIFY &amp; UNLOCK</button>
-      <a id="supportLink" class="gate-link" href="tg://user?id=8853022207">
-        Key yahan se lo • Telegram ID: 8853022207
+      <input id="keyInput" class="code-input" type="text" placeholder="Key paste karo (KING-... ya KGP-...)" autocomplete="off" />
+      <button id="verifyBtn" class="gate-btn btn-green" type="button">VERIFY &amp; UNLOCK</button>
+      <a id="getKeyBtn" class="gate-link gate-link-primary" href="tg://user?id=8853022207">
+        Key kahan se le
       </a>
       <div id="gateErr" class="err"></div>
     </div>
   </div>
 
   <!-- Main Panel -->
-  <div id="panelApp" class="app hidden">
-    <div class="topbar">
-      <div class="tabs">
-        <button type="button" class="btn-blue" onclick="switchGame('91 Club')">91 Club</button>
-        <button type="button" onclick="switchGame('Jalwa')">Jalwa</button>
-        <button type="button" onclick="switchGame('Ok Win')">Ok Win</button>
-        <button type="button" onclick="switchGame('BDG Win')">BDG Win</button>
+  <div id="panelApp" class="hidden">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-title">King Gift Panel • Member Mode</div>
       </div>
+      <button id="hideBtn" class="hdr-btn" type="button" onclick="toggleBodyHide()">HIDE ▲</button>
+    </header>
+
+    <div class="mode-strip">
+      <button class="mode-pill active" type="button" onclick="setMode('feed', this)">Live Feed</button>
+      <button class="mode-pill" type="button" onclick="setMode('queue', this)">5-ID Queue</button>
+      <button class="mode-pill" type="button" onclick="openTgPopup('login')">TG Login Popup</button>
+    </div>
+
+    <div id="panelBody" class="wrap">
+      <div class="games-bar" id="gamesBar">
+        <button class="game-tab active" type="button" data-game="91 Club">91 Club</button>
+        <button class="game-tab" type="button" data-game="Jalwa">Jalwa</button>
+        <button class="game-tab" type="button" data-game="Ok Win">Ok Win</button>
+        <button class="game-tab" type="button" data-game="BDG Win">BDG Win</button>
+      </div>
+
       <div class="row">
-        <span id="activeGameLabel" class="muted">91 Club</span>
-        <span id="expiryLabel" class="muted"></span>
-        <button type="button" class="btn-warn" onclick="openMini('feed')">Feed View</button>
-        <button type="button" onclick="openMini('ids')">IDs View</button>
-        <button type="button" class="btn-red" onclick="logoutPanel()">Lock</button>
+        <span id="metaStatus" class="muted">91 Club • Ready</span>
+        <div class="row">
+          <button id="pollBtn" class="btn-sm btn-blue" type="button" onclick="togglePoll()">Auto Poll: OFF</button>
+          <button class="btn-sm btn-red" type="button" onclick="lockPanel()">Lock</button>
+        </div>
+      </div>
+
+      <div class="code-row">
+        <input id="codeInput" class="code-input" type="text" placeholder="Please Enter The Gift Code Here" />
+        <button class="clear-btn" type="button" onclick="document.getElementById('codeInput').value=''">X</button>
+      </div>
+
+      <div class="controls-grid">
+        <button id="autoBtn" class="ctrl-btn" type="button" onclick="toggleFlag(this, 'AUTO')">AUTO: OFF</button>
+        <button id="shuffleBtn" class="ctrl-btn" type="button" onclick="toggleFlag(this, 'Shuffle')">Shuffle: OFF</button>
+        <button id="filterBtn" class="ctrl-btn" type="button" onclick="toggleFlag(this, 'Filter')">Filter: OFF</button>
+        <button class="ctrl-btn" type="button" onclick="pasteCode()">PASTE</button>
+        <button class="fire-btn" type="button" onclick="runQueue()">FIRE 🔥</button>
+      </div>
+
+      <div class="panel-card">
+        <div class="row">
+          <strong>Member 5-ID Queue (No Passwords)</strong>
+          <div class="row">
+            <button class="btn-sm" type="button" onclick="addIdSlot()">+ Add ID</button>
+            <button class="btn-sm" type="button" onclick="exportIds()">Export</button>
+            <button class="btn-sm" type="button" onclick="document.getElementById('importFile').click()">Import</button>
+            <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importIds(event)" />
+          </div>
+        </div>
+        <div id="idsGrid" class="ids-grid"></div>
+      </div>
+
+      <div class="panel-card">
+        <strong>Activity Log</strong>
+        <div id="logBox" class="log">Member panel ready.</div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Auto Gift Code Claimer</strong>
-        <span id="pollStatus" class="muted">Idle</span>
+    <!-- Bottom Bar: Niche Login + Live TG Popup -->
+    <div class="bottom-dock">
+      <span class="muted">Apne TG account se login karo</span>
+      <div class="row" style="gap:6px;">
+        <button class="btn-sm btn-blue" type="button" onclick="openTgPopup('login')">TG Login</button>
+        <button class="btn-sm btn-green" type="button" onclick="openTgPopup('feed')">Live Drops</button>
       </div>
-      <div class="code-box">
-        <input id="codeInput" type="text" placeholder="Latest gift code yahan aayega..." />
-        <button type="button" onclick="copyCode()">Copy</button>
-        <button type="button" class="btn-green" onclick="runQueueForCurrentCode()">Claim 5 IDs</button>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <button id="pollBtn" type="button" class="btn-blue" onclick="toggleAutoPoll()">Auto Poll: OFF</button>
-        <button type="button" onclick="addAccountPrompt()">+ Add ID</button>
-        <button type="button" onclick="exportAccounts()">Export JSON</button>
-        <button type="button" onclick="document.getElementById('importFile').click()">Import JSON</button>
-        <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importAccounts(event)" />
-      </div>
-      <div id="accountsGrid" class="ids-grid"></div>
-    </div>
-
-    <div class="card">
-      <strong>Claim Queue Log</strong>
-      <div id="logBox" class="log">Ready.</div>
     </div>
   </div>
 
-  <!-- Floating Mini Window (Allowed same-origin views only, zero external URLs) -->
-  <div id="miniWindow" class="mini-window">
-    <div class="mini-header">
-      <span id="miniTitle">Mini View</span>
-      <div class="row">
-        <button type="button" onclick="reloadMini()">Reload</button>
-        <button type="button" class="btn-red" onclick="closeMini()">X</button>
+  <!-- Floating TG Popup -->
+  <div id="miniWin" class="mini-win">
+    <div class="mini-inner">
+      <div class="mini-bar">
+        <strong id="miniTitle" style="font-size:13px;">Telegram Login Popup</strong>
+        <div class="row" style="gap:6px;">
+          <button class="btn-sm" type="button" onclick="openTgPopup('feed')">Live Feed</button>
+          <button class="btn-sm btn-red" type="button" onclick="closeMini()">X</button>
+        </div>
       </div>
+      <div class="mini-actions">
+        <button class="btn-sm btn-blue" type="button" onclick="openExternalTgLogin()">Open Login Window</button>
+        <button class="btn-sm" type="button" onclick="retryTgEmbed()">Retry Embed</button>
+      </div>
+      <iframe id="miniFrame" class="mini-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
     </div>
-    <iframe id="miniFrame" class="mini-frame" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
   </div>
 
   <script>
     const API_BASE = "https://king-autoforward.onrender.com";
-    const SUPPORT_TG_USERNAME = ""; // Optional: e.g. "YourAdminUsername" (empty rakha to tg://user?id=8853022207)
-    const ALLOWED_VIEWS = {
-      feed: "#view-feed",
-      ids: "#view-ids"
-    };
+    const TG_WEB_LOGIN_URL = "https://web.telegram.org/k/";
 
-    const STORAGE = {
+    const KEYS = {
       token: "kgp_token",
-      expiresAt: "kgp_expires_at",
-      device: "kgp_device_id",
+      exp: "kgp_expires_at",
+      dev: "kgp_device_id",
       game: "kgp_game",
       afterId: "kgp_after_id",
-      accounts: "kgp_accounts_v1"
+      ids: "kgp_ids_v2"
     };
 
     let pollTimer = null;
-    let currentMiniKey = null;
+    let flags = { AUTO: false, Shuffle: false, Filter: false };
+    let feedHistory = [];
 
-    function getDeviceId() {
-      let id = localStorage.getItem(STORAGE.device);
+    function devId() {
+      let id = localStorage.getItem(KEYS.dev);
       if (!id) {
         id = "DEV-" + crypto.randomUUID().slice(0, 8).toUpperCase();
-        localStorage.setItem(STORAGE.device, id);
+        localStorage.setItem(KEYS.dev, id);
       }
       return id;
     }
 
-    function logMsg(msg) {
+    function log(msg) {
       const box = document.getElementById("logBox");
-      const time = new Date().toLocaleTimeString();
-      box.textContent = `[${time}] ${msg}\n` + box.textContent;
+      box.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + box.textContent;
     }
 
-    function initSupportLink() {
-      const el = document.getElementById("supportLink");
-      if (SUPPORT_TG_USERNAME) {
-        el.href = `https://t.me/${SUPPORT_TG_USERNAME}`;
-        el.textContent = `Key yahan se lo • @${SUPPORT_TG_USERNAME}`;
-      } else {
-        el.href = "tg://user?id=8853022207";
-        el.textContent = "Key yahan se lo • Telegram ID: 8853022207";
-      }
-    }
-
-    function renderExpiry() {
-      const exp = Number(localStorage.getItem(STORAGE.expiresAt) || "0");
-      const el = document.getElementById("expiryLabel");
-      if (!exp) {
-        el.textContent = "";
-        return;
-      }
-      const leftDays = Math.max(0, Math.ceil((exp - Math.floor(Date.now() / 1000)) / 86400));
-      el.textContent = `• ${leftDays}d left`;
-    }
-
-    function defaultAccounts() {
+    function defaultIds() {
       return [
         { id: "ID-1", label: "Account 1", uid: "", status: "Ready" },
         { id: "ID-2", label: "Account 2", uid: "", status: "Ready" },
@@ -305,232 +438,244 @@
       ];
     }
 
-    function getAccounts() {
+    function getIds() {
       try {
-        const raw = localStorage.getItem(STORAGE.accounts);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return Array.isArray(parsed) && parsed.length ? parsed : defaultAccounts();
+        const d = JSON.parse(localStorage.getItem(KEYS.ids) || "null");
+        return Array.isArray(d) && d.length ? d : defaultIds();
       } catch {
-        return defaultAccounts();
+        return defaultIds();
       }
     }
 
-    function saveAccounts(list) {
-      localStorage.setItem(STORAGE.accounts, JSON.stringify(list));
-      renderAccounts();
+    function saveIds(list) {
+      localStorage.setItem(KEYS.ids, JSON.stringify(list));
+      renderIds();
     }
 
-    function renderAccounts() {
-      const grid = document.getElementById("accountsGrid");
-      const list = getAccounts();
+    function renderIds() {
+      const grid = document.getElementById("idsGrid");
+      const list = getIds();
       grid.innerHTML = "";
       list.forEach((acc, idx) => {
-        const card = document.createElement("div");
-        card.className = "id-card";
-        card.innerHTML = `
+        const el = document.createElement("div");
+        el.className = "id-box";
+        el.innerHTML = `
           <strong>${acc.id} • ${acc.label}</strong>
-          <span class="muted">${acc.uid ? "UID: " + acc.uid + " • " : ""}Status: ${acc.status || "Ready"}</span>
+          <span class="muted">${acc.uid ? "UID: " + acc.uid + " • " : ""}${acc.status || "Ready"}</span>
           <div class="row">
-            <button type="button" onclick="claimSingle(${idx})">Claim</button>
-            <button type="button" onclick="renameAccount(${idx})">Edit</button>
+            <button class="btn-sm btn-green" type="button" onclick="claimOne(${idx})">Claim</button>
+            <button class="btn-sm" type="button" onclick="editId(${idx})">Edit</button>
           </div>
         `;
-        grid.appendChild(card);
+        grid.appendChild(el);
       });
     }
 
-    function renameAccount(idx) {
-      const list = getAccounts();
-      const nextLabel = prompt("Name / Label for " + list[idx].id, list[idx].label);
-      if (nextLabel === null) return;
-      const nextUid = prompt("UID / Note (optional, no password)", list[idx].uid || "");
-      list[idx].label = (nextLabel || list[idx].label).trim();
-      list[idx].uid = (nextUid || "").trim();
-      saveAccounts(list);
+    function editId(idx) {
+      const list = getIds();
+      const label = prompt("Name / Label", list[idx].label);
+      if (label === null) return;
+      const uid = prompt("UID / Note (no password)", list[idx].uid || "");
+      list[idx].label = (label || list[idx].label).trim();
+      list[idx].uid = (uid || "").trim();
+      saveIds(list);
     }
 
-    function addAccountPrompt() {
-      const list = getAccounts();
-      const label = prompt("Enter ID name/label", `Account ${list.length + 1}`);
+    function addIdSlot() {
+      const list = getIds();
+      const label = prompt("New ID name", `Account ${list.length + 1}`);
       if (!label) return;
-      const uid = prompt("Enter UID / Note (optional, no password)", "");
+      const uid = prompt("UID / Note (no password)", "");
       list.push({ id: `ID-${list.length + 1}`, label: label.trim(), uid: (uid || "").trim(), status: "Ready" });
-      saveAccounts(list);
+      saveIds(list);
     }
 
-    function exportAccounts() {
-      const blob = new Blob([JSON.stringify(getAccounts(), null, 2)], { type: "application/json" });
+    function exportIds() {
+      const blob = new Blob([JSON.stringify(getIds(), null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "king-panel-ids.json";
+      a.download = "member-ids.json";
       a.click();
     }
 
-    function importAccounts(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    function importIds(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
         try {
-          const data = JSON.parse(String(reader.result || "[]"));
+          const data = JSON.parse(String(r.result || "[]"));
           if (Array.isArray(data) && data.length) {
-            saveAccounts(data.map((item, i) => ({
-              id: item.id || `ID-${i + 1}`,
-              label: String(item.label || `Account ${i + 1}`),
-              uid: String(item.uid || ""),
-              status: String(item.status || "Ready")
+            saveIds(data.map((x, i) => ({
+              id: x.id || `ID-${i + 1}`,
+              label: String(x.label || `Account ${i + 1}`),
+              uid: String(x.uid || ""),
+              status: String(x.status || "Ready")
             })));
-            logMsg(`Imported ${data.length} IDs.`);
+            log(`Imported ${data.length} IDs.`);
           }
         } catch {
-          logMsg("Invalid JSON file.");
+          log("Invalid JSON.");
         }
       };
-      reader.readAsText(file);
+      r.readAsText(f);
     }
 
-    function switchGame(name) {
-      localStorage.setItem(STORAGE.game, name);
-      document.getElementById("activeGameLabel").textContent = name;
-      logMsg(`Switched game to ${name}`);
+    function setMode(mode, btn) {
+      document.querySelectorAll(".mode-pill").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (mode === "feed") openTgPopup("feed");
     }
 
-    function copyCode() {
-      const code = document.getElementById("codeInput").value.trim();
-      if (!code) return;
-      navigator.clipboard?.writeText(code).catch(() => {});
-      logMsg(`Copied code: ${code}`);
+    function toggleBodyHide() {
+      const body = document.getElementById("panelBody");
+      const btn = document.getElementById("hideBtn");
+      const hidden = body.classList.toggle("hidden");
+      btn.textContent = hidden ? "SHOW ▼" : "HIDE ▲";
     }
 
-    async function claimSingle(idx) {
-      const code = document.getElementById("codeInput").value.trim();
-      if (!code) {
-        logMsg("Enter or wait for a gift code first.");
-        return false;
+    function updateMeta() {
+      const game = localStorage.getItem(KEYS.game) || "91 Club";
+      const exp = Number(localStorage.getItem(KEYS.exp) || "0");
+      const days = exp ? Math.max(0, Math.ceil((exp - Math.floor(Date.now() / 1000)) / 86400)) : 0;
+      document.getElementById("metaStatus").textContent =
+        `${game}${days ? ` • ${days}d left` : ""} • ${pollTimer ? "Polling" : "Idle"}`;
+    }
+
+    document.querySelectorAll(".game-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".game-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        localStorage.setItem(KEYS.game, tab.dataset.game);
+        updateMeta();
+      });
+    });
+
+    function toggleFlag(btn, name) {
+      flags[name] = !flags[name];
+      btn.classList.toggle("on", flags[name]);
+      btn.textContent = `${name}: ${flags[name] ? "ON" : "OFF"}`;
+    }
+
+    async function pasteCode() {
+      try {
+        const txt = (await navigator.clipboard.readText()).trim();
+        if (txt) document.getElementById("codeInput").value = txt;
+      } catch {
+        log("Clipboard permission denied.");
       }
-      const list = getAccounts();
-      const acc = list[idx];
-      acc.status = "Claiming...";
-      saveAccounts(list);
+    }
 
+    async function claimOne(idx) {
+      const code = document.getElementById("codeInput").value.trim();
+      if (!code) return log("Enter a gift code first.");
+      const list = getIds();
+      list[idx].status = "Claiming...";
+      saveIds(list);
       navigator.clipboard?.writeText(code).catch(() => {});
       await new Promise((r) => setTimeout(r, 350));
-
-      acc.status = "Queued / Copied";
-      saveAccounts(list);
-      logMsg(`${acc.id} (${acc.label}) ready with code ${code}`);
-      return true;
+      list[idx].status = "Queued / Copied";
+      saveIds(list);
+      log(`${list[idx].id} (${list[idx].label}) -> ${code}`);
     }
 
-    async function runQueueForCurrentCode() {
-      const code = document.getElementById("codeInput").value.trim();
-      if (!code) {
-        logMsg("No code to claim.");
-        return;
-      }
-      const list = getAccounts();
-      logMsg(`Starting queue for ${code} across ${list.length} IDs...`);
-      for (let i = 0; i < list.length; i++) {
-        await claimSingle(i);
+    async function runQueue() {
+      let code = document.getElementById("codeInput").value.trim();
+      if (!code) return log("No gift code to FIRE.");
+      if (flags.Filter) code = code.replace(/[^A-Za-z0-9_-]/g, "");
+      const list = getIds();
+      const order = list.map((_, i) => i);
+      if (flags.Shuffle) order.sort(() => Math.random() - 0.5);
+      for (const i of order) {
+        await claimOne(i);
         await new Promise((r) => setTimeout(r, 500));
       }
-      logMsg(`Queue finished for ${code}.`);
+      log(`Done: ${code}`);
     }
 
-    function buildMiniSrcDoc(viewKey) {
-      const game = localStorage.getItem(STORAGE.game) || "91 Club";
-      const code = document.getElementById("codeInput").value.trim() || "Waiting...";
-      const list = getAccounts();
-      const items = list.map(a => `<li>${a.id}: ${a.label} — ${a.status || "Ready"}</li>`).join("");
-      return `<!DOCTYPE html><html><body style="font-family:system-ui;background:#0b0f17;color:#e2e8f0;padding:12px;margin:0;">
-        <h3 style="margin:0 0 8px;">${viewKey === "feed" ? "Live Code Feed" : "Saved IDs"} (${game})</h3>
-        <p style="margin:0 0 10px;">Latest Code: <b>${code}</b></p>
-        <ul style="padding-left:18px;margin:0;">${items}</ul>
-      </body></html>`;
+    function openExternalTgLogin() {
+      window.open(TG_WEB_LOGIN_URL, "tg_member_login", "width=420,height=640");
     }
 
-    function openMini(viewKey) {
-      if (!ALLOWED_VIEWS[viewKey]) return;
-      currentMiniKey = viewKey;
-      document.getElementById("miniTitle").textContent = viewKey === "feed" ? "Feed View" : "IDs View";
+    function retryTgEmbed() {
       const frame = document.getElementById("miniFrame");
-      frame.srcdoc = buildMiniSrcDoc(viewKey);
-      document.getElementById("miniWindow").style.display = "flex";
+      frame.removeAttribute("srcdoc");
+      frame.src = TG_WEB_LOGIN_URL;
     }
 
-    function reloadMini() {
-      if (!currentMiniKey) return;
-      openMini(currentMiniKey);
+    function openTgPopup(mode) {
+      const win = document.getElementById("miniWin");
+      const frame = document.getElementById("miniFrame");
+      win.style.display = "flex";
+      if (mode === "login") {
+        document.getElementById("miniTitle").textContent = "Telegram Login Popup";
+        frame.removeAttribute("srcdoc");
+        frame.src = TG_WEB_LOGIN_URL;
+      } else {
+        document.getElementById("miniTitle").textContent = "Live Drops Feed";
+        const rows = feedHistory.slice(0, 15).map(m =>
+          `<div style="padding:7px;border-bottom:1px solid #1e293b;"><b>${m.code}</b></div>`
+        ).join("") || "<div style='color:#94a3b8;'>Auto Poll ON karke live codes dekho.</div>";
+        frame.removeAttribute("src");
+        frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:system-ui;background:#0b0f17;color:#e2e8f0;padding:12px;margin:0;">
+          <h3 style="margin:0 0 8px;">Live Gift Codes</h3>${rows}
+        </body></html>`;
+      }
     }
 
     function closeMini() {
-      document.getElementById("miniWindow").style.display = "none";
-      document.getElementById("miniFrame").removeAttribute("srcdoc");
-      currentMiniKey = null;
+      const win = document.getElementById("miniWin");
+      const frame = document.getElementById("miniFrame");
+      win.style.display = "none";
+      frame.removeAttribute("src");
+      frame.removeAttribute("srcdoc");
     }
 
-    function toggleAutoPoll() {
+    function togglePoll() {
       const btn = document.getElementById("pollBtn");
       if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-        btn.textContent = "Auto Poll: OFF";
-        document.getElementById("pollStatus").textContent = "Idle";
-        return;
+        clearInterval(pollTimer); pollTimer = null;
+        btn.textContent = "Auto Poll: OFF"; updateMeta(); return;
       }
-      btn.textContent = "Auto Poll: ON";
-      document.getElementById("pollStatus").textContent = "Polling...";
-      pollLatestCode();
-      pollTimer = setInterval(pollLatestCode, 4000);
+      btn.textContent = "Auto Poll: ON"; updateMeta();
+      pollOnce(); pollTimer = setInterval(pollOnce, 4000);
     }
 
-    async function pollLatestCode() {
-      const token = localStorage.getItem(STORAGE.token);
+    async function pollOnce() {
+      const token = localStorage.getItem(KEYS.token);
       if (!token) return;
-      const afterId = localStorage.getItem(STORAGE.afterId) || "0";
+      const afterId = localStorage.getItem(KEYS.afterId) || "0";
       try {
         const res = await fetch(`${API_BASE}/api/codes/latest?after_id=${encodeURIComponent(afterId)}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        if (res.status === 403) {
-          logoutPanel();
-          return;
-        }
+        if (res.status === 403) return lockPanel();
         const data = await res.json();
         if (!data.empty && data.code) {
-          localStorage.setItem(STORAGE.afterId, String(data.id));
+          localStorage.setItem(KEYS.afterId, String(data.id));
           document.getElementById("codeInput").value = data.code;
-          logMsg(`New code received: ${data.code}`);
-          await runQueueForCurrentCode();
+          feedHistory.unshift({ code: data.code });
+          log(`Live code: ${data.code}`);
+          if (flags.AUTO) await runQueue();
         }
-      } catch {
-        document.getElementById("pollStatus").textContent = "Retry...";
-      }
+      } catch {}
     }
 
     async function verifyKey() {
       const key = document.getElementById("keyInput").value.trim().toUpperCase();
       const err = document.getElementById("gateErr");
-      err.textContent = "";
-      if (!key) {
-        err.textContent = "Key enter karo";
-        return;
-      }
+      err.style.color = "#f87171"; err.textContent = "";
+      if (!key) return (err.textContent = "Key enter karo");
       try {
         const res = await fetch(`${API_BASE}/api/auth/verify`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key, device_id: getDeviceId() })
+          body: JSON.stringify({ key, device_id: devId() })
         });
         const data = await res.json();
-        if (!res.ok || !data.token) {
-          err.textContent = data.detail || "Invalid key";
-          return;
-        }
-        localStorage.setItem(STORAGE.token, data.token);
-        if (data.expires_at) {
-          localStorage.setItem(STORAGE.expiresAt, String(data.expires_at));
-        }
+        if (!res.ok || !data.token) return (err.textContent = data.detail || "Invalid key");
+        localStorage.setItem(KEYS.token, data.token);
+        if (data.expires_at) localStorage.setItem(KEYS.exp, String(data.expires_at));
         unlockPanel();
       } catch {
         err.textContent = "Server unreachable";
@@ -540,26 +685,20 @@
     function unlockPanel() {
       document.getElementById("keyGate").classList.add("hidden");
       document.getElementById("panelApp").classList.remove("hidden");
-      renderAccounts();
-      renderExpiry();
-      switchGame(localStorage.getItem(STORAGE.game) || "91 Club");
+      renderIds();
+      updateMeta();
     }
 
-    function logoutPanel() {
+    function lockPanel() {
       if (pollTimer) clearInterval(pollTimer);
-      pollTimer = null;
-      document.getElementById("pollBtn").textContent = "Auto Poll: OFF";
-      localStorage.removeItem(STORAGE.token);
-      closeMini();
+      pollTimer = null; closeMini();
+      localStorage.removeItem(KEYS.token);
       document.getElementById("panelApp").classList.add("hidden");
       document.getElementById("keyGate").classList.remove("hidden");
     }
 
     document.getElementById("verifyBtn").addEventListener("click", verifyKey);
-    initSupportLink();
-    if (localStorage.getItem(STORAGE.token)) {
-      unlockPanel();
-    }
+    if (localStorage.getItem(KEYS.token)) unlockPanel();
   </script>
 </body>
 </html>
